@@ -1,0 +1,49 @@
+{
+  "id": "/",
+  "name": "Anamnesis",
+  "short_name": "Anamnesis",
+  "description": "Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#42c6b8",
+  "theme_color": "#42c6b8",
+  "categories": [
+    "education",
+    "medical"
+  ],
+  "icons": [
+    {
+      "src": "aset/ikon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "aset/ikon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "aset/ikon-penuh-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Battle",
+      "url": "./#battle"
+    },
+    {
+      "name": "Flashcard",
+      "url": "./#kartu"
+    },
+    {
+      "name": "Tryout",
+      "url": "./#ujian"
+    }
+  ]
+}

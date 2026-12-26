@@ -1,0 +1,69 @@
+// Titik masuk: rute dari #alamat, menu, dan penyalur tombol.
+import { $, $$, esc, ikon, kabar, AKSI, S, MANDIRI, simpan, topik, muatDasar, sambungAwan, runtun, skp, denyut, salin } from './inti.js';
+import { hot } from './rumah.js';
+import { halHari } from './hari.js';
+import { halTopik, K, pulihkan } from './belajar.js';
+import { halMain } from './latihan.js';
+import { halOsce, halStation, keadaan, pulihkanStation } from './osce.js';
+import { halDrive } from './drive.js';
+import { halProgres } from './progres.js';
+import { halKartu, halFlash, F, pulihkanFlash, muatKartu } from './kartu.js';
+import { mulaiTonton, cekTonton } from './video.js';
+import { halBattle, halLaga, halDuel, halTantang, terima } from './battle.js';
+import { halUjian, halUji, halRapor } from './tryout.js';
+import { halMasuk, terimaPindahan, terimaKode, masukDariPindahan } from './masuk.js';
+
+const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash };
+const PENUH = ['main', 'flash', 'laga', 'duel', 'tantang', 'uji']; // halaman tanpa menu bawah
+let lama = '', titipan = ''; // tautan tantangan atau pindahan yang dibuka sebelum masuk
+function gambar() {
+  let h = location.hash.slice(1) || 'hari'; const m = $('#main'), kirim = h.match(/^(lawan|pindah|kode)=(.+)$/);
+  if (kirim) { titipan = h; history.replaceState(null, '', '#hari'); h = 'hari'; }
+  const masuk = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), fokus = masuk || !!t || !!rp || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' ? 'ujian' : h === 'latihan' ? 'battle' : h;
+  document.body.classList.toggle('fokus', fokus || !!o); document.body.classList.toggle('di-meja', h === 'flash' && !masuk); document.body.classList.toggle('di-arena', (h === 'laga' || h === 'duel') && !masuk); document.body.classList.toggle('belum-masuk', masuk);
+  if (masuk && titipan.startsWith('pindah=')) { const isi = titipan.slice(7); titipan = ''; return masukDariPindahan(isi).then(ok => { if (!ok) titipan = `ulang=${isi}`; gambar(); if (ok) kabar(`Halo, ${S.profil.nama}. Progresmu sudah pindah.`); }); }
+  if (masuk) { lama = 'masuk'; return halMasuk(m, () => { gambar(); if (titipan) buka(); }); }
+  $$('#nav a').forEach(a => a.dataset.n === menu ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#skor').innerHTML = `<span title="Hari beruntun">${ikon('api')}${runtun()}</span><span title="SKP terkumpul">${skp()} SKP</span><button class="inisial" data-a="gantiNama" aria-label="${esc(S.profil.nama)}, ganti nama">${esc([...S.profil.nama][0].toUpperCase())}</button>`;
+  if ($('#lembar').open && lama !== h) $('#lembar').close();
+  t ? halTopik(m, t[1]) : o ? halStation(m, o[1]) : rp ? halRapor(m, rp[1]) : (RUTE[h] || halHari)(m);
+  if (lama !== h) { $('#kabar').classList.remove('ada'); scrollTo(0, 0); if (lama) m.focus({ preventScroll: true }); } lama = h; if (titipan) buka();
+}
+const TAUTAN = { lawan: terima, kode: terimaKode, pindah: terimaPindahan, ulang: terimaPindahan };
+function buka() { const [, jenis, isi] = titipan.match(/^(\w+)=(.+)$/); titipan = ''; TAUTAN[jenis](isi); }
+document.addEventListener('click', e => {
+  const v = e.target.closest('a[data-v]'); if (v) return mulaiTonton(v.dataset.v);
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  e.preventDefault(); AKSI[b.dataset.a]?.(b.dataset, b); clearTimeout(simpanSesi.t); simpanSesi.t = setTimeout(simpanSesi, 500); setTimeout(cekTonton, 60);
+});
+$('#lembar').addEventListener('click', e => { if (e.target.id === 'lembar') e.target.close(); });
+addEventListener('hashchange', gambar);
+// Sesi soal dan station disimpan di perangkat, supaya tidak hilang saat HP menutup halaman di latar belakang
+const SESI = 'bangsal-sesi', simpanSesi = () => { try { localStorage.setItem(SESI, JSON.stringify({ t: Date.now(), K, O: keadaan(), F })); } catch { /* penuh atau diblokir */ } };
+function sesiLama() {
+  try { const s = JSON.parse(localStorage.getItem(SESI) || 'null'); if (!s || Date.now() - s.t > 432e5) return {}; return { K: s.K && !s.K.tamat && s.K.mode !== 'kilat' ? s.K : null, O: s.O && s.O.fase !== 'nilai' ? s.O : null, F: s.F && s.F.i < s.F.a.length ? s.F : null }; } catch { return {}; }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) { denyut(); simpan('hari'); simpanSesi(); } else cekTonton(true); });
+addEventListener('pagehide', simpanSesi);
+
+const muatTopikSesi = k => Promise.all([...new Set([k.topik, ...(k.q || []).map(q => q.t)].filter(Boolean))].map(topik));
+async function mulai(d = {}) {
+  try { await muatDasar(); } catch {
+    $('#main').innerHTML = `<div class="belajar"><h1>Materi gagal dibuka</h1><p>Periksa koneksi internet, lalu muat ulang halaman ini.</p></div>`; return;
+  }
+  if (!d.K && !d.O && !d.F) d = sesiLama(); if (d.O) pulihkanStation(d.O);
+  if (d.K) { try { const t = await muatTopikSesi(d.K); if (t.every(Boolean)) pulihkan(d.K); } catch { /* materi sesi lama tidak termuat, mulai dari beranda */ } }
+  if (d.F) { try { await muatKartu(d.F.a); pulihkanFlash(d.F); } catch { /* sama */ } }
+  gambar(); cekTonton(true);
+  sambungAwan(rak => { const h = location.hash.slice(1) || 'hari'; if (document.body.classList.contains('belum-masuk') ? S.profil.nama : (['hari', 'progres', 'osce', 'kartu', 'battle', 'ujian'].includes(h) || rak && $('#video-isi')) && !document.activeElement?.matches('input,select,textarea') && !$('#lembar').open) { const y = scrollY; gambar(); scrollTo(0, y); } });
+}
+// Saat versi baru terbit, sesi soal dan station yang sedang berjalan dikembalikan
+hot?.snapshot?.(() => salin({ K, O: keadaan(), F }));
+hot?.ready ? hot.ready(mulai) : mulai(hot?.data ?? {});
+if (MANDIRI && 'serviceWorker' in navigator) { // bisa dibuka tanpa internet dan dipasang di layar utama
+  navigator.storage?.persist?.().catch(() => {});
+  navigator.serviceWorker.register('sw.js').then(r => { let cek = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - cek > 36e5) { cek = Date.now(); r.update().catch(() => {}); } }); }).catch(() => { /* tetap jalan daring */ });
+  // Versi baru dipakai saat pengguna sedang di halaman menu, tidak pernah di tengah soal atau isian
+  const muatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres'].includes(location.hash.slice(1)) && !$('#lembar').open && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', muatUlang, { once: true }); };
+  let ganti = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (ganti) muatUlang(); ganti = true; });
+}
