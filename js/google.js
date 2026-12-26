@@ -1,6 +1,6 @@
 // Akun Google di web mandiri: masuk sekali, kunci Drive diperbarui diam-diam, dan progres disimpan di ruang tersembunyi Drive milik pengguna sendiri.
 import { GOOGLE } from './rumah.js';
-import { S, R, AKSI, awan, satukan, isiSimpanan, simpan, lembar, kabar } from './inti.js';
+import { $, S, R, AKSI, awan, satukan, isiSimpanan, simpan, lembar, kabar } from './inti.js';
 import { bukaKode } from './masuk.js';
 
 export const adaGoogle = !!GOOGLE?.id;
@@ -64,8 +64,9 @@ async function kerja(baru) {
   let jauh = sama ? lihat.isi : ''; if (!sama) for (const f of a) { const r = await api(`/drive/v3/files/${f.id}?alt=media`); let t; try { t = await (await lewat(await r.blob(), new DecompressionStream('gzip'))).text(); const x = JSON.parse(t); if (satukan(x, baru)) ubah = true; if (x.kode && !R.video.length && await bukaKode(x.kode, true)) ubah = true; jauh = a.length === 1 ? t : ''; } catch { /* berkas rusak, ditimpa di bawah */ } }
   if (!S.profil.nama) { S.profil.nama = depan(); simpan('profil'); } const isi = JSON.stringify(urut(isiSimpanan())); let t = a[0]?.modifiedTime, id = a[0]?.id;
   if (isi !== jauh) {
-    const z = await (await lewat(new Blob([isi]), new CompressionStream('gzip'))).blob(), batas = nomor(), body = id ? z : new Blob([`--${batas}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: NAMA, parents: ['appDataFolder'] })}\r\n--${batas}\r\nContent-Type: application/gzip\r\n\r\n`, z, `\r\n--${batas}--`]);
-    const r = await (await api(`/upload/drive/v3/files${id ? `/${id}?uploadType=media` : '?uploadType=multipart'}&fields=id,modifiedTime`, { method: id ? 'PATCH' : 'POST', body, keepalive: body.size < 60000, headers: { 'Content-Type': id ? 'application/gzip' : `multipart/related; boundary=${batas}` } })).json(); id = r.id; t = r.modifiedTime;
+    const z = await (await lewat(new Blob([isi]), new CompressionStream('gzip'))).blob();
+    if (!id) id = (await (await api('/drive/v3/files?fields=id', { method: 'POST', body: JSON.stringify({ name: NAMA, parents: ['appDataFolder'], mimeType: 'application/gzip' }), headers: { 'Content-Type': 'application/json' } })).json()).id;
+    t = (await (await api(`/upload/drive/v3/files/${id}?uploadType=media&fields=modifiedTime`, { method: 'PATCH', body: z, keepalive: document.hidden && z.size < 60000, headers: { 'Content-Type': 'application/gzip' } })).json()).modifiedTime;
   }
   for (const f of a.slice(1)) await api(`/drive/v3/files/${f.id}`, { method: 'DELETE' }).catch(() => {}); // dua perangkat pernah membuat berkas bersamaan
   lihat = { id, t, isi }; awan.kapan = Date.now(); awan.ada = true; if (ubah) segarkan(true);
@@ -81,25 +82,30 @@ const coba = () => sinkron().catch(() => { /* dicoba lagi saat ada perubahan ata
 export function mulaiSinkron(f) {
   if (!adaGoogle) return; segarkan = f; awan.tanya = false;
   awan.titip = () => { if (!orang) return; kotor = true; clearTimeout(jeda); jeda = setTimeout(coba, Math.max(5000, 45000 - (Date.now() - awan.kapan))); };
-  document.addEventListener('visibilitychange', () => { if (!orang) return; if (document.hidden ? kotor && sah(5) : Date.now() - awan.kapan > 90000) coba(); }); if (orang && !awan.kapan) coba();
+  document.addEventListener('visibilitychange', () => { if (!orang) return; if (!document.hidden) segarkanSendiri(); if (document.hidden ? kotor && sah(5) : Date.now() - awan.kapan > 90000) coba(); }); if (orang && !awan.kapan) coba();
 }
 
 /* ---------- Saat app dibuka ---------- */
 const hidup = () => fetch(`${GOOGLE.api}/drive/v3/about`, { mode: 'no-cors', signal: AbortSignal.timeout(2500) }).then(() => true, () => false); // isinya tidak dibaca, cukup tahu Google terjangkau
+const diMenu = () => ['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres'].includes(location.hash.slice(1)) && !$('#lembar').open;
+async function segarkanSendiri(layar) { // Safari dan sejenisnya: singgah sebentar ke Google saat app dibuka atau dilihat lagi, paling sering 10 menit sekali
+  const perlu = () => orang && !sah() && navigator.onLine && baca('anamnesis-bingkai') === 0 && Date.now() - (baca('anamnesis-coba') || 0) > 6e5 && (layar || diMenu()); if (!perlu() || !await hidup() || !perlu()) return;
+  tulis('anamnesis-coba', Date.now()); layar?.('Menyambungkan akun Google'); return pergi(1);
+}
 export async function sambut(layar) { // mengolah jawaban Google, atau menyegarkan kunci lama di peramban yang tidak bisa diam-diam
   if (!adaGoogle) return {}; const h = window.__google; window.__google = null;
   if (h) {
     const p = new URLSearchParams(h), t = baca('anamnesis-titip'); tulis('anamnesis-titip', null); if (!t || p.get('state') !== t.n) return {};
     if (!p.get('access_token')) { if (t.c === 2) return pergi(0, t.k); awan.putus = !!orang; return { ke: t.k, kabar: t.c ? '' : 'Login Google dibatalkan.' }; }
-    const dulu = orang?.e; simpanKunci(p); layar(dulu ? 'Menyambungkan akun Google' : 'Mengambil progresmu');
+    const dulu = orang?.e; simpanKunci(p); if (!t.c) tulis('anamnesis-bingkai', null); // beri kesempatan cara diam-diam lagi
+    layar(dulu ? 'Menyambungkan akun Google' : 'Mengambil progresmu');
     try {
       const u = (await (await api('/drive/v3/about?fields=user(displayName,emailAddress)')).json()).user; const baru = u.emailAddress !== dulu; orang = { n: u.displayName || '', e: u.emailAddress }; tulis('anamnesis-akun', orang);
       if (punya('data')) await sinkron(baru); await bukaDaftar().catch(() => { /* masih bisa dibuka dengan kode */ }); if (!S.profil.nama) { S.profil.nama = depan(); simpan('profil'); }
       return { ke: t.k, kabar: baru ? `Halo, ${S.profil.nama}. Akun Google tersambung.` : '', galat: punya('data') && punya('drive') ? null : { code: 'izin' } };
     } catch (e) { return { ke: t.k, galat: e }; }
   }
-  if (orang && !sah() && navigator.onLine && baca('anamnesis-bingkai') === 0 && Date.now() - (baca('anamnesis-coba') || 0) > 6e5 && await hidup()) { tulis('anamnesis-coba', Date.now()); layar('Menyambungkan akun Google'); return pergi(1); }
-  return {};
+  await segarkanSendiri(layar); return {};
 }
 export const ajakGoogle = () => adaGoogle && (awan.putus || !orang && R.video.length) ? `<div class="ajak-g"><p><b>${awan.putus ? 'Sambungan Google terputus' : 'Sambungkan akun Google'}</b><br>${awan.putus ? 'Progresmu aman di sini. Sambungkan lagi supaya sama di semua perangkat.' : 'Progres ikut ke semua perangkat, dan video diputar langsung di sini.'}</p><button class="tb google" data-a="masukGoogle">${awan.putus ? 'Sambungkan lagi' : 'Masuk dengan Google'}</button></div>` : '';
 export const kabariSebab = e => { const [j, t, b] = sebab(e); lembar(j, `<p>${t}</p>${b ? `<div class="baris">${b}</div>` : ''}`); };
