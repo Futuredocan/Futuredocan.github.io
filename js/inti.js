@@ -23,9 +23,9 @@ export function lembar(judul, html) {
 AKSI.tutupLembar = () => $('#lembar').close();
 
 /* ---------- Simpanan progres ---------- */
-const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga'];
+const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota'];
 export const CATATAN = BAGIAN.slice(1); // semua selain pengaturan, dipakai saat mulai dari nol dan pindah perangkat
-export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, kartuku: {} };
+export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, kartuku: {} };
 let perangkatBaru = true; // belum pernah dipakai di sini: pengaturan dari akun yang menang
 try { const l = JSON.parse(localStorage.getItem(KUNCI) || '{}'); perangkatBaru = !l.profil; for (const k in l) if (S[k]) Object.assign(S[k], l[k]); } catch { /* tanpa simpanan lokal, app tetap jalan */ }
 delete S.profil.akar; // sisa versi pertama
@@ -33,9 +33,9 @@ delete S.profil.akar; // sisa versi pertama
 function gabung(n, r) { // satukan catatan perangkat lain; catatan terbaru menang, kelulusan tidak pernah hilang
   let ubah = false; const s = S[n], batas = S.profil.r || 0;
   if (n === 'profil') {
-    const dulu = JSON.stringify(s), st = s.t > (r.t || 0) ? s.stase : r.stase, nol = Math.max(batas, r.r || 0), sim = new Map([...(r.sim || []), ...s.sim].map(x => [x.t, x]));
+    const dulu = JSON.stringify(s), st = s.t > (r.t || 0) ? s.stase : r.stase, nol = Math.max(batas, r.r || 0), sim = new Map([...(r.sim || []), ...s.sim].map(x => [x.t, x])), hps = Object.fromEntries(Object.entries({ ...r.hps, ...s.hps }).sort((a, b) => b[1] - a[1]).slice(0, 300));
     if (perangkatBaru || (r.t || 0) > (s.t || 0)) { Object.assign(s, salin(r), { stase: st || s.stase }); delete s.akar; }
-    s.r = nol; s.sim = [...sim.values()].filter(x => x.t > nol).sort((a, b) => a.t - b.t).slice(-30);
+    s.r = nol; s.hps = hps; s.sim = [...sim.values()].filter(x => x.t > nol).sort((a, b) => a.t - b.t).slice(-30);
     if (nol > batas) { // direset dari perangkat lain: buang catatan lama di sini juga
       for (const k of CATATAN) if (k !== 'hari') for (const x in S[k]) if ((S[k][x].t || 0) < nol) delete S[k][x];
       for (const d in S.hari) if (d < tgl(new Date(nol))) delete S.hari[d];
@@ -55,11 +55,20 @@ function gabung(n, r) { // satukan catatan perangkat lain; catatan terbaru menan
   return ubah;
 }
 let db = null, uid = null; const siap = {}, antre = {}, jalan = {};
-export const awan = { ada: false, tanya: true };
+export const awan = { ada: false, tanya: true, titip: null, putus: false, kapan: 0 };
 export function simpan(...nama) {
   if (nama.includes('profil')) S.profil.t = Date.now();
   try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { /* penuh atau diblokir */ }
-  nama.forEach(n => { clearTimeout(antre[n]); antre[n] = setTimeout(() => kirim(n), 900); });
+  nama.forEach(n => { clearTimeout(antre[n]); antre[n] = setTimeout(() => kirim(n), 900); }); awan.titip?.();
+}
+/* Progres dari akun Google (web mandiri): satu berkas berisi semua bagian, digabung per catatan */
+export const isiSimpanan = () => ({ v: 1, ...S, ...(R.kode ? { kode: R.kode } : {}) });
+export function satukan(x, baru) { // baru = akun ini pertama kali disambungkan di sini, jadi pengaturan dari akun yang menang
+  let ubah = false; if (baru) perangkatBaru = true; for (const n of BAGIAN) if (x[n] && gabung(n, x[n])) ubah = true; perangkatBaru = false;
+  for (const id in x.kartuku || {}) if (!S.kartuku[id] && !S.profil.hps[id]) { S.kartuku[id] = x.kartuku[id]; ubah = true; }
+  for (const id in S.profil.hps) if (S.kartuku[id]) { delete S.kartuku[id]; delete S.kartu[id]; ubah = true; }
+  for (const id in x.buatan || {}) if (!S.buatan[id]) { S.buatan[id] = x.buatan[id]; ubah = true; }
+  if (ubah) { daftarBuatan(); try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { /* penuh atau diblokir */ } } return ubah;
 }
 async function kirim(n) {
   if (!db || !siap[n]) return;
@@ -96,7 +105,7 @@ export async function simpanKartuku(id, k) {
   try { const { u, ...isi } = k; await db.doc(`data/users/${uid}/lists/kartu/${id}`).set(salin(isi)); S.kartuku[id] = { ...isi, u: 1 }; simpan(); } catch { /* dikirim lagi saat app dibuka berikutnya */ }
 }
 export async function hapusKartuku(id) {
-  delete S.kartuku[id]; delete S.kartu[id]; simpan('kartu');
+  delete S.kartuku[id]; delete S.kartu[id]; S.profil.hps[id] = Date.now(); simpan('kartu', 'profil');
   if (db && uid) try { await db.doc(`data/users/${uid}/lists/kartu/${id}`).delete(); } catch { /* tersisa di akun, bisa dihapus lagi nanti */ }
 }
 

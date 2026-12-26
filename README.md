@@ -11,4 +11,4 @@ Semua berjalan di peramban. Nama dan progres disimpan di perangkat pemakai, tida
 
 Materi dan soal disusun dengan bantuan AI dari pedoman yang disebut di tiap topik. Pakai untuk belajar, bukan untuk keputusan klinis, dan cocokkan dosis dengan PNPK atau PPK terbaru.
 
-Huruf Plus Jakarta Sans memakai lisensi OFL (`aset/plus-jakarta-sans-OFL.txt`).
+Huruf Plus Jakarta Sans memakai lisensi OFL (`aset/plus-jakarta-sans-OFL.txt`). Pembaca PDF memakai pdf.js berlisensi Apache 2.0 (`pdfjs/LICENSE`).

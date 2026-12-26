@@ -1,5 +1,6 @@
 // Masuk sekali dengan nama sendiri, ganti nama, serta memindahkan progres antarperangkat.
 import { $, $$, esc, AKSI, R, S, CATATAN, MANDIRI, DOKTER, dokter, simpan, simpanBuatan, lembar, kabar, pasangRak } from './inti.js';
+import { adaGoogle } from './google.js';
 
 export const nama = () => S.profil.nama || 'Dokter';
 export const MEREK = '<b>Ana</b>mnesis';
@@ -10,16 +11,18 @@ export const terpasang = () => matchMedia('(display-mode: standalone)').matches 
 const pilihanDokter = () => DOKTER.map((d, i) => `<label><input type="radio" name="dok" value="${d}" ${d === dokter() ? 'checked' : ''}><svg viewBox="4 0 36 34" aria-hidden="true"><use href="#${d}" width="44" height="72"/></svg><span class="baca-saja">${['Rambut panjang', 'Berhijab', 'Rambut pendek'][i]}</span></label>`).join('');
 
 /* ---------- Layar masuk: menulis papan nama ---------- */
-export function halMasuk(main, lanjut) {
+export function halMasuk(main, lanjut, tamu) { // tamu = datang dari tautan tantangan, cukup memakai nama
+  const google = adaGoogle && !tamu;
   main.innerHTML = `<div class="masuk"><div class="masuk-isi">
     <svg class="masuk-dok" viewBox="0 0 220 210" role="img" aria-label="Dokter muda dengan papan nama">
       <circle cx="110" cy="104" r="96" fill="var(--langit2)"/><path d="M46.500 176a96 96 0 0 0 127 0z" fill="var(--rumput)" opacity=".3"/><use id="m-dok" href="#${dokter()}" x="50" y="8" width="120" height="196"/>
       <g class="papan-nama"><rect x="112" y="112" width="96" height="44" rx="9" fill="#fff" stroke="#0b2b2e" stroke-width="3.500"/><path d="M112 121a9 9 0 0 1 9-9h78a9 9 0 0 1 9 9v3h-96z" fill="#d2283a"/><text id="papan" x="160" y="146" text-anchor="middle" font-size="17" font-weight="800" fill="#0b2b2e">?</text></g></svg>
     <h1 class="merek-besar">${MEREK}</h1><p>Teman koas menuju UKNPDPD dan OSCE.</p>
-    <form id="masuk" class="atur"><label>Siapa namamu?<input id="m-nama" autocomplete="given-name" maxlength="18" placeholder="Nama panggilan" value="${esc(S.profil.nama)}"></label>
+    ${google ? '<button type="button" class="tb google" data-a="masukGoogle">Masuk dengan Google</button><p class="kecil">Cukup sekali. Progres ikut ke semua perangkat dan video diputar langsung di sini. Khusus akun pemilik web ini.</p><button type="button" class="teks-tb" id="pakai-nama">Masuk pakai nama saja</button>' : ''}<form id="masuk" class="atur" ${google ? 'hidden' : ''}><label>Siapa namamu?<input id="m-nama" autocomplete="given-name" maxlength="18" placeholder="Nama panggilan" value="${esc(S.profil.nama)}"></label>
       <fieldset class="pilih-dok"><legend>Pilih tokohmu</legend>${pilihanDokter()}</fieldset>
       ${MANDIRI ? `<details class="kode"><summary>Punya kode video atau kode progres?</summary><label>Kode<textarea id="m-kode" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel di sini"></textarea></label></details>` : ''}
-      <button class="tb utama">Masuk</button></form><p class="kecil">Cukup sekali. Namamu tersimpan di ${MANDIRI ? 'perangkat ini' : 'akunmu'}, tidak perlu masuk lagi.${MANDIRI && iphone && !terpasang() ? ' Di iPhone, pasang dulu ke layar utama (tombol Bagikan, lalu Tambah ke Layar Utama), lalu masuk dari ikonnya.' : ''}</p></div></div>`;
+      <button class="tb ${google ? 'tinta' : 'utama'}">Masuk</button><p class="kecil" style="text-align:center;margin-top:10px">Cukup sekali. Namamu tersimpan di ${MANDIRI ? 'perangkat ini' : 'akunmu'}, tidak perlu masuk lagi.${MANDIRI && iphone && !terpasang() ? ' Di iPhone, pasang dulu ke layar utama (tombol Bagikan, lalu Tambah ke Layar Utama), lalu masuk dari ikonnya.' : ''}</p></form></div></div>`;
+  $('#pakai-nama')?.addEventListener('click', e => { e.target.hidden = true; $('#masuk').hidden = false; $('#m-nama').focus(); });
   const i = $('#m-nama'), tulis = () => { const n = rapi(i.value), p = $('#papan'); p.textContent = n || '?'; p.setAttribute('font-size', n.length > 13 ? 9.5 : n.length > 9 ? 12 : 17); }; i.oninput = tulis; tulis();
   $$('.pilih-dok input').forEach(x => { x.onchange = () => $('#m-dok').setAttribute('href', `#${x.value}`); });
   $('#masuk').onsubmit = async e => {

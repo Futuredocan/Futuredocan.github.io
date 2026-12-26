@@ -1,7 +1,9 @@
 // Google Drive: mencari dan membaca berkas lewat konektor milik pembuka halaman, lalu AI menyusun latihan baru darinya.
-import { $, esc, ikon, AKSI, R, S, simpan, simpanBuatan, stase, lembar, kabar, gdrive, tanya, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, denyut, terbuka, petik, dalamFolder, akar, MANDIRI } from './inti.js';
+import { $, esc, ikon, AKSI, R, S, simpan, simpanBuatan, stase, lembar, kabar, gdrive, tanya, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, denyut, terbuka, petik, dalamFolder, akar, MANDIRI, adaAi } from './inti.js';
 import { K, ke, mulai, mulaiTopik } from './belajar.js';
 import { halVideo, catatLuar } from './video.js';
+import { adaGoogle, akun, sebab } from './google.js';
+import { bacaBerkas, bisaDibaca } from './baca.js';
 import { kartuku, pilihanStase } from './kartu.js';
 
 const D = { tab: 'video', st: null, q: '', jejak: [], berkas: null, lagi: null, teks: {}, kini: null, muat: 0, galat: null, saring: 'Semua' };
@@ -39,12 +41,12 @@ async function cari(tambah) {
 }
 export function halDrive(main) {
   if (D.st !== S.profil.stase) { D.st = S.profil.stase; D.q = ''; D.jejak = []; D.berkas = null; }
-  if (MANDIRI) D.tab = 'video'; const tab = MANDIRI ? '' : `<div class="belah" role="group" aria-label="Isi Drive">${[['video', 'tonton', 'Video'], ['berkas', 'dokumen', 'Berkas dan TO']].map(([k, i, n]) => `<button data-a="tabDrive" data-k="${k}" aria-pressed="${D.tab === k}">${ikon(i)}${n}</button>`).join('')}</div>`;
+  const sambung = !MANDIRI || adaGoogle && akun(); if (!sambung) D.tab = 'video'; const tab = !sambung ? '' : `<div class="belah" role="group" aria-label="Isi Drive">${[['video', 'tonton', 'Video'], ['berkas', 'dokumen', 'Berkas dan TO']].map(([k, i, n]) => `<button data-a="tabDrive" data-k="${k}" aria-pressed="${D.tab === k}">${ikon(i)}${n}</button>`).join('')}</div>`;
   if (D.tab === 'video') {
-    main.innerHTML = `${pilihanStase(D.st)}<section class="hero"><div class="isi" style="padding-block:14px 26px;grid-template-columns:minmax(0,1fr)"><div class="ajak" style="padding:0">${tab}<h1>Video ${esc(stase(D.st).n)}</h1><p>${MANDIRI && !R.video.length ? 'Kelas dan kasus pendek yang sudah diurutkan per lantai.' : R.video.length ? 'Urutannya mengikuti lantai: kelas dasar, kelas lengkap, lalu intensif. Diputar di Google Drive dengan akunmu.' : 'Dicari dan diputar di Google Drive dengan akunmu sendiri.'}</p></div></div></section><section class="pita"><div class="isi dua-kolom" id="video-isi"></div></section>`;
+    main.innerHTML = `${pilihanStase(D.st)}<section class="hero"><div class="isi" style="padding-block:14px 26px;grid-template-columns:minmax(0,1fr)"><div class="ajak" style="padding:0">${tab}<h1>Video ${esc(stase(D.st).n)}</h1><p>${MANDIRI && !R.video.length ? 'Kelas dan kasus pendek yang sudah diurutkan per lantai.' : R.video.length ? 'Urutannya mengikuti lantai: kelas dasar, kelas lengkap, lalu intensif. ' + (MANDIRI && sambung ? 'Diputar langsung di sini.' : 'Diputar di Google Drive dengan akunmu.') : 'Dicari dan diputar di Google Drive dengan akunmu sendiri.'}</p></div></div></section><section class="pita"><div class="isi dua-kolom" id="video-isi"></div></section>`;
     $('.stase [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); return halVideo($('#video-isi'), D.st);
   }
-  main.innerHTML = `<section class="hero"><div class="isi" style="padding-block:14px 26px;grid-template-columns:minmax(0,1fr)"><div class="ajak" style="padding:0">${tab}<h1>Berkas dan TO</h1><p>Dibaca langsung dari Google Drive-mu, tidak disalin ke app. Pilih berkas untuk dibuka, diringkas, atau dijadikan latihan baru.</p>
+  main.innerHTML = `<section class="hero"><div class="isi" style="padding-block:14px 26px;grid-template-columns:minmax(0,1fr)"><div class="ajak" style="padding:0">${tab}<h1>Berkas dan TO</h1><p>Dibaca langsung dari Google Drive-mu, tidak disalin ke app. Pilih berkas untuk dibuka${adaAi ? ', diringkas, atau dijadikan latihan baru' : ' di sini'}.</p>
     <form class="cari" id="cari"><input id="cari-q" type="search" aria-label="Cari di Drive" placeholder="Cari topik atau nama berkas" value="${esc(D.q)}"><button class="tb utama" aria-label="Cari">${ikon('cari')}</button></form>
     <div class="deret-keping" style="margin:0"><button class="keping" data-a="driveStase">Terbaru untuk ${esc(stase(D.st).n)}</button><button class="keping" data-a="driveFolder">${akar() ? 'Jelajahi folder' : 'Pilih folder'}</button></div></div></div></section>
     <section class="pita"><div class="isi" id="drive-isi"></div></section>`;
@@ -53,6 +55,7 @@ export function halDrive(main) {
 }
 function gambar() {
   const k = $('#drive-isi'); if (!k) return;
+  if (D.galat && MANDIRI) { const [j, t, b] = sebab(D.galat); k.innerHTML = `<div class="info salah"><h2 style="font-size:22px">${j}</h2><p>${t}</p><div class="baris">${b}<button class="tb" data-a="driveUlang">Coba lagi</button></div></div>`; return; }
   if (D.galat) { const [j, t] = galat(D.galat); k.innerHTML = `<div class="info salah"><h2 style="font-size:22px">${j}</h2><p>${t}</p><div class="baris"><button class="tb tinta" data-a="driveUlang">Coba lagi</button><button class="tb" data-a="tempel">Tempel teks sendiri</button></div></div>`; return; }
   if (!D.berkas) { k.innerHTML = '<div class="proses"><span class="putar"></span>Membuka Drive</div>'; return; }
   const judul = D.q ? `Hasil untuk “${esc(D.q)}”` : D.jejak.length ? esc(D.jejak[D.jejak.length - 1].title) : `Untuk stase ${esc(stase(D.st).n)}`;
@@ -60,16 +63,17 @@ function gambar() {
   k.innerHTML = `${D.jejak.length ? `<p class="remah">${D.jejak.map((f, i) => `<button class="teks-tb" data-a="remah" data-i="${i}">${esc(f.title)}</button>`).join('<span>/</span>')}</p>` : ''}<h2>${judul}</h2>
     ${D.berkas.length ? `<div class="deret-keping satu-baris" style="margin-top:12px">${j.map(x => `<button class="keping" data-a="saring" data-j="${x}" aria-pressed="${x === D.saring}" ${x === D.saring ? 'style="background:var(--ink);color:var(--bg);border-color:var(--ink)"' : ''}>${x}</button>`).join('')}</div>
     <ul class="berkas">${a.map(f => `<li><button data-a="berkas" data-id="${esc(f.id)}">${ikon({ Folder: 'folder', Video: 'video', Soal: 'pensil', OSCE: 'steto' }[jenis(f)] || 'dokumen')}<span>${esc(f.title)}<small>${jenis(f)}${f.modifiedTime ? `, ${new Date(f.modifiedTime).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}` : ''}${ukuran(f)}</small></span>${ikon('kanan')}</button></li>`).join('')}</ul>${D.lagi ? '<button class="tb" style="margin-top:14px" data-a="driveTambah">Tampilkan lagi</button>' : ''}` : '<p style="margin-top:10px">Tidak ada berkas yang cocok. Coba kata lain, misalnya nama penyakit, atau jelajahi foldernya.</p>'}
-    <button class="teks-tb" style="margin-top:10px" data-a="tempel">Tempel teks soal atau materi sendiri</button>`;
+    ${adaAi ? '<button class="teks-tb" style="margin-top:10px" data-a="tempel">Tempel teks soal atau materi sendiri</button>' : ''}`;
 }
 
 /* ---------- Berkas menjadi latihan atau kartu ---------- */
 function buka(f) {
   if (f.mimeType === FOLDER) { D.jejak.push({ id: f.id, title: f.title }); D.q = ''; return cari(); }
   if (jenis(f) === 'Video') { catatLuar({ id: f.id, j: f.title.replace(/\.\w{3,4}$/, ''), s: 'Drive', mb: Math.round(f.fileSize / 1048576) || 0 }); return AKSI.video({ id: f.id }); }
+  if (MANDIRI && bisaDibaca(f)) return bacaBerkas(f.id);
   D.kini = f; const n = S.profil.file?.[f.id] || 0, aman = /^https:\/\//.test(f.viewUrl || '') ? f.viewUrl : `https://drive.google.com/open?id=${encodeURIComponent(f.id)}`;
-  lembar(f.title, `${bisaBaca(f) ? `<button class="tb utama" data-a="jadiSoal">${n ? `Latihan dari bagian ${n + 1}` : 'Latihan 5 soal dari berkas ini'}</button><button class="tb tinta" data-a="jadiFlash">Buat 10 flashcard</button><button class="tb" data-a="jadiKartu">Ringkas materinya</button>` : '<p>Jenis berkas ini hanya bisa dibuka di Drive.</p>'}
-    <a class="tb" href="${esc(aman)}" target="_blank" rel="noopener">Buka di Drive ${ikon('keluar')}</a><p class="kecil">AI menulis soal baru yang menguji konsep sama, bukan menyalin soal aslinya. Untuk mengerjakan TO aslinya, buka di Drive.</p><div id="drive-proses"></div>`);
+  lembar(f.title, `${bisaBaca(f) && adaAi ? `<button class="tb utama" data-a="jadiSoal">${n ? `Latihan dari bagian ${n + 1}` : 'Latihan 5 soal dari berkas ini'}</button><button class="tb tinta" data-a="jadiFlash">Buat 10 flashcard</button><button class="tb" data-a="jadiKartu">Ringkas materinya</button>` : '<p>Jenis berkas ini hanya bisa dibuka di Drive.</p>'}
+    <a class="tb" href="${esc(aman)}" target="_blank" rel="noopener">Buka di Drive ${ikon('keluar')}</a>${adaAi ? '<p class="kecil">AI menulis soal baru yang menguji konsep sama, bukan menyalin soal aslinya. Untuk mengerjakan TO aslinya, buka di Drive.</p>' : ''}<div id="drive-proses"></div>`);
 }
 async function baca(f) {
   if (f.teks) return f.teks; if (D.teks[f.id]) return D.teks[f.id];
