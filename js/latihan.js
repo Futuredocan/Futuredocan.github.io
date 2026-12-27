@@ -3,6 +3,7 @@ import { $, esc, acak, AKSI, R, S, muatStase, muatSemua, topikStase, soalTopik, 
 import { K, mulai, siapkan, halKuis } from './belajar.js';
 import { barisMain, MAINAN } from './hari.js';
 import { ekgSvg, IRAMA } from './ekg.js';
+import { soalTebak } from './gambar.js';
 
 /* Potongan halaman: dipakai di menu Battle dan Ujian */
 export function bukuSalah() {
@@ -24,7 +25,7 @@ export const pasangSimulasi = () => { $('#sim').onsubmit = e => { e.preventDefau
 async function simulasi(n, c) {
   try { c === 'stase' ? await muatStase(S.profil.stase) : await muatSemua(); } catch { return kabar('Soal gagal dimuat. Periksa koneksi lalu coba lagi.'); }
   const t = c === 'stase' ? topikStase(S.profil.stase).filter(x => terbuka(x.id)) : c === 'lulus' ? R.indeks.filter(x => lulus(x.id)) : c === 'buka' ? R.indeks.filter(x => terbuka(x.id)) : R.indeks;
-  const q = acak(t.flatMap(x => soalTopik(x.id, 's'))).slice(0, n);
+  const q = acak(t.flatMap(x => [...soalTopik(x.id, 's'), ...soalTopik(x.id, 'g')])).slice(0, n);
   if (q.length < n) kabar(`Tersedia ${q.length} soal kasus untuk cakupan ini.`);
   mulai({ mode: 'sim', judul: `Simulasi ${q.length} soal`, q, batas: Date.now() + q.length * 80000 });
 }
@@ -40,6 +41,8 @@ async function main(d) {
     if (g === 'ekg') {
       const k = Object.keys(IRAMA);
       mulai({ ...dasar, q: acak(k).slice(0, 6).map(j => ({ q: 'Irama apa ini?', svg: ekgSvg(j), o: acak([{ s: IRAMA[j][0], ok: true }, ...acak(k.filter(x => x !== j)).slice(0, 3).map(x => ({ s: IRAMA[x][0], ok: false }))]), e: IRAMA[j][1], aksi: IRAMA[j][2] })) });
+    } else if (g === 'gambar') {
+      const q = soalTebak(d.j); if (!q.length) throw 0; mulai({ ...dasar, j: d.j || '', q });
     } else if (g === 'dx') {
       const a = await bahan(t => (t.x.dx || []).map(x => ({ n: x[0], c: x[1], t: t.id })), 12), nama = [...new Set(a.map(x => x.n))];
       mulai({ ...dasar, q: acak(a.slice(0, Math.max(12, a.length > 20 ? 14 : 12))).slice(0, 5).map(x => ({ jenis: 'dx', c: x.c, t: x.t, lihat: 1, o: acak([{ s: x.n, ok: true }, ...acak(nama.filter(n => n !== x.n)).slice(0, 3).map(s => ({ s, ok: false }))]) })) });

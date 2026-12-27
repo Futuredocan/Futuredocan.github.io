@@ -91,7 +91,7 @@ textarea{resize:vertical;min-height:84px}label{font-weight:700;font-size:15px;di
 .tag>div{padding:14px 16px;display:grid;gap:4px}.tag h3{font-size:18px}.tag p{font-size:15px;color:var(--pudar)}.tag .baris{margin-top:8px}
 .kepala2{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between}
 .mainan{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
-.mainan button:last-child{grid-column:1/-1}.mainan button{border:0;border-radius:16px;background:var(--hitam);color:#fff;padding:14px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start;min-height:138px}
+.mainan button:last-child:nth-child(odd){grid-column:1/-1}.mainan button{border:0;border-radius:16px;background:var(--hitam);color:#fff;padding:14px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start;min-height:138px}
 .mainan svg{width:100%;height:48px}.mainan b{font-size:17px;line-height:1.2}.mainan span{font-size:14px;line-height:1.35;color:#cfe9e5}
 .deret-keping{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.satu-baris{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}.satu-baris .keping{flex:none}
 
@@ -207,7 +207,7 @@ body{padding-bottom:0}#atas{padding-block:10px;padding-inline:max(18px,calc((100
 .stase{padding-inline:max(18px,calc((100vw - 1160px)/2 + 18px));flex-wrap:wrap}
 .hero-kartu .kipas{height:230px;margin:26px 0 10px auto}.rak{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.rak.milik{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.lemari{padding:24px 26px 30px}#video-isi{gap:40px 56px;align-items:start}
 .hero .isi{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:end;gap:44px;padding-top:20px}.ajak{align-self:start;padding-block:52px 28px}
-.mainan{grid-template-columns:repeat(5,minmax(0,1fr))}.mainan button:last-child{grid-column:auto}.triase{grid-template-columns:repeat(3,minmax(0,1fr))}.tag{grid-template-columns:1fr;grid-template-rows:44px 1fr}.tag>i::before{top:15px;left:16px}
+.mainan{grid-template-columns:repeat(6,minmax(0,1fr))}.triase{grid-template-columns:repeat(3,minmax(0,1fr))}.tag{grid-template-columns:1fr;grid-template-rows:44px 1fr}.tag>i::before{top:15px;left:16px}
 .dua-kolom{grid-template-columns:1fr 1fr;gap:56px}
 dialog{margin:auto;border-radius:24px}.kartu{padding:28px}#kabar{bottom:28px}
 }

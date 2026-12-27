@@ -110,7 +110,7 @@ export async function hapusKartuku(id) {
 }
 
 /* ---------- Materi ---------- */
-export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', kode: '', isi: {} };
+export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', kode: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
 /* Daftar video dan folder Drive ada di ruang pribadi akun (data/users/<id>/drive), bukan di berkas halaman, supaya tidak ikut terbagi saat halaman dibagikan */
 const RAK = 'bangsal-rak';
 export function pasangRak(x) { // mengembalikan true bila isinya berubah
@@ -123,7 +123,8 @@ export const akar = () => S.profil.folder || R.akar; // kosong = cari di seluruh
 async function ambil(f) { const r = await fetch(`data/${f}.json`); if (!r.ok) throw Error(f); return r.json(); }
 function daftarBuatan() { for (const t of Object.values(S.buatan)) { R.topik[t.id] = t; R.peta[t.id] = t; } }
 export async function muatDasar() {
-  [R.stase, R.indeks, R.osce, R.resep] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce'), ambil('resep').catch(() => [])]); // tanpa kasus resep, app tetap jalan
+  let gb; [R.stase, R.indeks, R.osce, R.resep, gb] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce'), ambil('resep').catch(() => []), ambil('gambar').catch(() => null)]); // tanpa kasus resep atau gambar, app tetap jalan
+  if (gb) R.gambar = gb;
   R.indeks.forEach(t => R.peta[t.id] = t); daftarBuatan();
 }
 let janjiObat = null; // isi lemari obat, ikut termuat bersama stase farmakologi
@@ -137,11 +138,11 @@ export const stase = id => R.stase.find(s => s.id === id) || R.stase[0];
 
 /* Soal: jawaban benar selalu ditulis pertama di data, lalu diacak saat tampil */
 export function soal(id) {
-  const [t, n] = id.split('-'), x = R.topik[t]; if (!x) return null;
-  const d = n[0] === 'd', q = (d ? x.d : n[0] === 't' ? R.to?.[t] : x.s)?.[+n.slice(1)]; if (!q) return null; // d dasar, s kasus, t tryout
-  return { id, t, q: q[0], o: acak(q[1].map((s, i) => ({ s, ok: !i, n: i }))), e: q[2], k: d ? q[3] : null, jn: d ? 'ms' : q[3] || 'tx', ai: !!x.tambahan };
+  const [t, n] = id.split('-'), x = R.topik[t], m = R.gambar; if (!x) return null;
+  const d = n[0] === 'd', g = n[0] === 'g', q = (d ? x.d : g ? m.s[t] : n[0] === 't' ? R.to?.[t] : x.s)?.[+n.slice(1)]; if (!q) return null; // d dasar, s kasus, t tryout, g soal bergambar
+  return { id, t, q: q[0], o: acak(q[1].map((s, i) => ({ s, ok: !i, n: i }))), e: q[2], k: d ? q[3] : null, jn: d ? 'ms' : q[3] || 'tx', ai: !!x.tambahan, gb: g ? q[4] : m.q[id], ge: m.e[id] }; // gb gambar di soal, ge gambar di pembahasan
 }
-export const soalTopik = (id, jenis) => (R.topik[id][jenis] || []).map((_, i) => soal(`${id}-${jenis}${i}`));
+export const soalTopik = (id, jenis) => ((jenis === 'g' ? R.gambar.s[id] : R.topik[id][jenis]) || []).map((_, i) => soal(`${id}-${jenis}${i}`));
 
 export const DOKTER = ['koas-p', 'koas-h', 'koas'], dokter = () => DOKTER.includes(S.profil.dok) ? S.profil.dok : 'koas-p'; // tokoh yang dipilih saat masuk
 export const JENIS = { dx: 'Diagnosis', px: 'Pemeriksaan', tx: 'Tata laksana', ms: 'Konsep dasar', cg: 'Pencegahan dan etik' };

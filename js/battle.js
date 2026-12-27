@@ -49,7 +49,7 @@ const kodeSoal = t => ['d0', 'd1', 's0', 's1', 's2'].map(n => `${t.id}-${n}`);
 async function mulaiLaga(st, lv) {
   if (!lantaiBuka(st, lv)) return kabar(`Lawan ini muncul setelah Lantai ${lv - 1} ${stase(st).n} lulus.`);
   try { await muatStase(st); } catch { return kabar('Soal gagal dimuat. Periksa koneksi lalu coba lagi.'); }
-  const lantai = l => topikStase(st).filter(t => t.lt === l).flatMap(kodeSoal), pernah = Object.keys(S.soal).filter(id => S.soal[id].b < 3 && !id.includes('-t') && R.peta[id.split('-')[0]]?.st === st && terbuka(id.split('-')[0]) && R.peta[id.split('-')[0]].lt <= lv);
+  const lantai = l => topikStase(st).filter(t => t.lt === l).flatMap(kodeSoal), pernah = Object.keys(S.soal).filter(id => S.soal[id].b < 3 && !/-[tg]\d/.test(id) && R.peta[id.split('-')[0]]?.st === st && terbuka(id.split('-')[0]) && R.peta[id.split('-')[0]].lt <= lv);
   const ini = acak(lantai(lv)), bawah = acak([1, 2].filter(l => l < lv).flatMap(lantai)), awal = ini.find(x => /-d/.test(x)); // pembuka selalu soal pendek
   const antre = [...new Set([awal, ...acak([...acak(pernah).slice(0, 3), ...ini.slice(0, 8), ...bawah.slice(0, 4)]), ...ini, ...bawah])];
   B = { st, lv, antre, i: 0, hp: 100, hl: DARAH[lv], kombo: 0, maks: 0, benar: 0, salah: [], bantu: { konsul: 1, infus: 1, napas: 1 }, fase: 'soal' }; siapkanSoal(); denyut(); ke('laga');

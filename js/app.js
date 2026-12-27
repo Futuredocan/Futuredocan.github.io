@@ -13,24 +13,25 @@ import { halBattle, halLaga, halDuel, halTantang, terima } from './battle.js';
 import { halUjian, halUji, halRapor } from './tryout.js';
 import { halResep, halKertas, W, pulihkanResep } from './resep.js';
 import { halObat } from './obat.js';
+import { halAtlas } from './gambar.js';
 import { halMasuk, terimaPindahan, terimaKode, masukDariPindahan } from './masuk.js';
 import { halBioskop, tutupFilm } from './bioskop.js';
 import { halBaca, tutupBaca } from './baca.js';
 import { adaGoogle, sambut, mulaiSinkron, kabariSebab } from './google.js';
 
-const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat };
+const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas };
 const PENUH = ['main', 'flash', 'laga', 'duel', 'tantang', 'uji']; // halaman tanpa menu bawah
 let lama = '', titipan = ''; // tautan tantangan atau pindahan yang dibuka sebelum masuk
 function gambar() {
   let h = location.hash.slice(1) || 'hari'; const m = $('#main'), kirim = h.match(/^(lawan|pindah|kode)=(.+)$/);
   if (kirim) { titipan = h; history.replaceState(null, '', '#hari'); h = 'hari'; }
-  const masuk = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = masuk || !!t || !!rp || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' ? 'hari' : h;
+  const masuk = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = masuk || !!t || !!rp || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' || h === 'atlas' ? 'hari' : h;
   tutupFilm(); tutupBaca(); document.body.classList.toggle('fokus', fokus || !!o); document.body.classList.toggle('di-meja', h === 'flash' && !masuk); document.body.classList.toggle('di-arena', (h === 'laga' || h === 'duel') && !masuk); document.body.classList.toggle('belum-masuk', masuk);
   if (masuk && titipan.startsWith('pindah=')) { const isi = titipan.slice(7); titipan = ''; return masukDariPindahan(isi).then(ok => { if (!ok) titipan = `ulang=${isi}`; gambar(); if (ok) kabar(`Halo, ${S.profil.nama}. Progresmu sudah pindah.`); }); }
   if (masuk) { lama = 'masuk'; return halMasuk(m, () => { gambar(); if (titipan) buka(); }, titipan.startsWith('lawan=')); }
   $$('#nav a').forEach(a => a.dataset.n === menu ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#skor').innerHTML = `<span title="Hari beruntun">${ikon('api')}${runtun()}</span><span title="SKP terkumpul">${skp()} SKP</span><button class="inisial" data-a="gantiNama" aria-label="${esc(S.profil.nama)}, ganti nama">${esc([...S.profil.nama][0].toUpperCase())}</button>`;
-  if ($('#lembar').open && lama !== h) $('#lembar').close();
+  if (lama !== h) for (const d of ['#lembar', '#lup']) if ($(d)?.open) $(d).close();
   t ? halTopik(m, t[1]) : o ? halStation(m, o[1]) : rs ? halKertas(m, rs[1]) : rp ? halRapor(m, rp[1]) : vd ? (vd[1] === 'v' ? halBioskop : halBaca)(m, vd[2]) : (RUTE[h] || halHari)(m);
   if (lama !== h) { $('#kabar').classList.remove('ada'); scrollTo(0, 0); if (lama) m.focus({ preventScroll: true }); } lama = h; if (titipan) buka();
 }
@@ -70,6 +71,6 @@ if (MANDIRI && 'serviceWorker' in navigator) { // bisa dibuka tanpa internet dan
   navigator.storage?.persist?.().catch(() => {});
   navigator.serviceWorker.register('sw.js').then(r => { let cek = Date.now(); document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - cek > 36e5) { cek = Date.now(); r.update().catch(() => {}); } }); }).catch(() => { /* tetap jalan daring */ });
   // Versi baru dipakai saat pengguna sedang di halaman menu, tidak pernah di tengah soal atau isian
-  const muatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres', 'resep', 'obat'].includes(location.hash.slice(1)) && !$('#lembar').open && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', muatUlang, { once: true }); };
+  const muatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres', 'resep', 'obat', 'atlas'].includes(location.hash.slice(1)) && !$('dialog[open]') && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', muatUlang, { once: true }); };
   let ganti = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (ganti) muatUlang(); ganti = true; });
 }

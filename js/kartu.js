@@ -3,6 +3,7 @@ import { $, esc, fmt, ikon, acak, AKSI, R, S, simpan, simpanKartuku, hapusKartuk
 import { ke } from './belajar.js';
 import { kartuTopik } from './dek.js';
 import { bukaTutor, konteksTopik } from './tutor.js';
+import { foto } from './gambar.js';
 
 export let F = null; // sesi flashcard yang sedang berjalan
 export const pulihkanFlash = f => { F = f; };
@@ -53,8 +54,8 @@ export function halFlash(main) {
   main.innerHTML = `<div class="meja"><div class="bar"><button class="bulat" data-a="keluarFlash" aria-label="Keluar">${ikon('silang')}</button><h1 style="font-size:19px">${esc(F.judul)}</h1><b class="sisa">${sisa} kartu</b></div>
     <div class="maju" role="progressbar" aria-label="Kemajuan" aria-valuemin="0" aria-valuemax="${F.a.length}" aria-valuenow="${F.i}"><i style="width:${F.i / F.a.length * 100}%"></i></div>
     <div class="tumpuk s${Math.min(sisa - 1, 2)}"><div class="flash" id="flash"><div class="dalam">
-      <section class="muka depan"><header><b>${esc(k.jn)}</b><span>${esc(t?.p || t?.j || '')}</span></header><div class="isi-muka">${isiMuka(k.f)}</div><p class="petunjuk-balik">Jawab dalam hati, lalu tekan kartunya</p></section>
-      <section class="muka belakang" aria-hidden="true"><header><b>${esc(Array.isArray(k.f) ? k.jn : k.f.length < 34 ? k.f : k.jn)}</b><span>${esc(t?.p || t?.j || '')}</span></header><div class="isi-muka">${isiMuka(k.b, true)}${k.e ? `<p class="alasan">${fmt(k.e)}</p>` : ''}</div>${t && adaAi ? `<button class="teks-tb" data-a="tutorKartu">Tanya tutor</button>` : ''}</section>
+      <section class="muka depan"><header><b>${esc(k.jn)}</b><span>${esc(t?.p || t?.j || '')}</span></header><div class="isi-muka">${k.gb ? foto(k.gb, 'tanya') : ''}${isiMuka(k.f)}</div><p class="petunjuk-balik">Jawab dalam hati, lalu tekan kartunya</p></section>
+      <section class="muka belakang" aria-hidden="true"><header><b>${esc(Array.isArray(k.f) ? k.jn : k.f.length < 34 ? k.f : k.jn)}</b><span>${esc(t?.p || t?.j || '')}</span></header><div class="isi-muka">${isiMuka(k.b, true)}${k.gb ? foto(k.gb, 'polos') : ''}${k.e ? `<p class="alasan">${fmt(k.e)}</p>` : ''}</div>${t && adaAi ? `<button class="teks-tb" data-a="tutorKartu">Tanya tutor</button>` : ''}</section>
       </div><span class="cap ingat">Ingat</span><span class="cap lupa">Lupa</span></div></div>
     <div class="aksi-kartu"><button class="tb tinta lihat" data-a="balik">Lihat jawaban</button>
       <div class="nilai-kartu"><button class="n0" data-a="nilaiKartu" data-n="0">Lupa<small>muncul lagi</small></button><button class="n1" data-a="nilaiKartu" data-n="1">Ragu<small>${u || F.bebas ? 'cukup dulu' : kapan(jadwal(v, 1).h)}</small></button><button class="n2" data-a="nilaiKartu" data-n="2">Ingat<small>${u ? 'besok' : F.bebas ? 'cukup dulu' : kapan(jadwal(v, 2).h)}</small></button></div></div>
