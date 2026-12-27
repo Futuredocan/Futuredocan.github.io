@@ -94,5 +94,21 @@
 {"id":"fo3","st":"forensik","lt":2,"j":"Tanatologi: memperkirakan waktu kematian","p":"Tanatologi","m":9},
 {"id":"fo4","st":"forensik","lt":2,"j":"Traumatologi: tumpul, tajam, tembak","p":"Luka","m":9},
 {"id":"fo5","st":"forensik","lt":3,"j":"Asfiksia dan tenggelam","p":"Asfiksia","m":8},
-{"id":"fo6","st":"forensik","lt":3,"j":"Kekerasan seksual, KDRT, dan kekerasan pada anak","p":"Korban kekerasan","m":10}
+{"id":"fo6","st":"forensik","lt":3,"j":"Kekerasan seksual, KDRT, dan kekerasan pada anak","p":"Korban kekerasan","m":10},
+{"id":"fa1","st":"farmakologi","lt":1,"j":"Menulis resep yang sah","p":"Resep yang sah","m":9},
+{"id":"fa2","st":"farmakologi","lt":1,"j":"Menghitung dosis dan jumlah obat","p":"Dosis & jumlah","m":10},
+{"id":"fa3","st":"farmakologi","lt":1,"j":"Perjalanan obat di tubuh","p":"Perjalanan obat","m":10},
+{"id":"fa4","st":"farmakologi","lt":1,"j":"Obat nyeri, demam, dan alergi","p":"Nyeri & alergi","m":10},
+{"id":"fa5","st":"farmakologi","lt":2,"j":"Antibiotik","p":"Antibiotik","m":12},
+{"id":"fa6","st":"farmakologi","lt":2,"j":"Obat jantung dan pembuluh darah","p":"Jantung & pembuluh","m":12},
+{"id":"fa7","st":"farmakologi","lt":2,"j":"Obat saluran napas","p":"Napas","m":9},
+{"id":"fa8","st":"farmakologi","lt":2,"j":"Obat lambung dan usus","p":"Lambung & usus","m":9},
+{"id":"fa9","st":"farmakologi","lt":2,"j":"Obat hormon dan gula darah","p":"Hormon & gula","m":11},
+{"id":"fa10","st":"farmakologi","lt":2,"j":"Obat kulit, mata, dan telinga","p":"Kulit, mata, telinga","m":9},
+{"id":"fa11","st":"farmakologi","lt":3,"j":"Obat TB, jamur, virus, dan parasit","p":"TB, jamur, parasit","m":12},
+{"id":"fa12","st":"farmakologi","lt":3,"j":"Obat saraf dan jiwa","p":"Saraf & jiwa","m":11},
+{"id":"fa13","st":"farmakologi","lt":3,"j":"Obat gawat darurat dan cairan","p":"Gawat darurat","m":11},
+{"id":"fa14","st":"farmakologi","lt":3,"j":"Obat pada hamil, menyusui, anak, dan lansia","p":"Hamil, anak, lansia","m":11},
+{"id":"fa15","st":"farmakologi","lt":3,"j":"Interaksi dan efek samping obat","p":"Interaksi & ESO","m":10},
+{"id":"fa16","st":"farmakologi","lt":3,"j":"Narkotika, psikotropika, dan obat yang diawasi","p":"Narkotika","m":9}
 ]

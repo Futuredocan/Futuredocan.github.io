@@ -66,7 +66,7 @@ export function pasangCadangan(x) { // catatan terbaru menang, sama seperti saat
   for (const k of CATATAN) for (const id in x[k] || {}) { const a = S[k][id], b = x[k][id]; if (!b || typeof b !== 'object') continue; if (k === 'hari') { const m = S.hari[id] ||= { s: 0, b: 0, m: 0, x: 0 }; for (const f of ['s', 'b', 'm', 'x', 'k']) if ((+b[f] || 0) > (m[f] || 0)) m[f] = +b[f]; } else if (!a || (+b.t || 0) > (a.t || 0)) S[k][id] = { ...b, ...(a?.l && !b.l ? { l: a.l } : {}) }; }
   for (const id in x.buatan || {}) if (/^x[a-z]+\d+$/.test(id) && !S.buatan[id] && utuh(x.buatan[id])) simpanBuatan({ ...x.buatan[id], id });
   for (const id in x.kartuku || {}) if (/^my\w+$/.test(id) && x.kartuku[id]?.f && x.kartuku[id]?.b) S.kartuku[id] ||= { ...x.kartuku[id], u: undefined };
-  const p = x.profil; for (const k of ['stase', 'menit', 'cbt', 'osce', 'renc', 'dok']) if (p[k] && (k === 'stase' ? R.stase.some(s => s.id === p[k]) : true)) S.profil[k] = p[k]; if (!S.profil.nama && p.nama) S.profil.nama = rapi(p.nama);
+  const p = x.profil; for (const k of ['stase', 'menit', 'cbt', 'osce', 'renc', 'dok', 'paraf', 'tulis']) if (p[k] && (k === 'stase' ? R.stase.some(s => s.id === p[k]) : true)) S.profil[k] = p[k]; if (!S.profil.nama && p.nama) S.profil.nama = rapi(p.nama);
   if (Array.isArray(p.sim)) { const m = new Map([...S.profil.sim, ...p.sim].map(s => [s.t, s])); S.profil.sim = [...m.values()].slice(-30); } simpan('profil', ...CATATAN);
 }
 async function terapkan(x) { pasangCadangan(x); if (MANDIRI && x.kode && !R.video.length) await bukaKode(String(x.kode), true); }

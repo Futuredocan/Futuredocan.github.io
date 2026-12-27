@@ -21,6 +21,7 @@ export function kartuTopik(t) {
     if (n && f.replace(/[_\W]/g, '').length > 14) angka.push([`a${i}${j}`, judul, f, p]);
   }));
   angka.forEach(k => tambah(...k)); istilah.forEach(k => tambah(...k));
+  (t.o || []).forEach(o => tambah(`o${o.id}`, 'Fungsi dan arah kerjanya?', o.n, o.f, `${o.a} Dosis: ${o.d}.`)); // satu kartu per obat, khusus stase farmakologi
   if (x.urut) tambah('u0', 'Sebutkan urutannya', x.urut[0], x.urut[1]);
   return a;
 }

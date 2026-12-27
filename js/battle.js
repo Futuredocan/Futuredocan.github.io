@@ -8,7 +8,7 @@ import { barisMain } from './hari.js';
 import { bukuSalah, kamusEkg } from './latihan.js';
 
 const HURUF = 'ABCDE', DARAH = [0, 100, 130, 160], SAKIT = [0, 20, 24, 28], WAKTU = { d: 30, s: 70 };
-const LEMAH = { obgyn: 'tx', interna: 'tx', kardiopulmo: 'dx', anak: 'cg', bedah: 'dx', saraf: 'tx', jiwa: 'dx', kulit: 'tx', mata: 'tx', tht: 'tx', emergensi: 'tx', ikm: 'ms', forensik: 'cg' };
+const LEMAH = { obgyn: 'tx', interna: 'tx', kardiopulmo: 'dx', anak: 'cg', bedah: 'dx', saraf: 'tx', jiwa: 'dx', kulit: 'tx', mata: 'tx', tht: 'tx', emergensi: 'tx', ikm: 'ms', forensik: 'cg', farmakologi: 'tx' };
 const JURUS = { dx: ['Diagnosis jitu', 'steto'], px: ['Pemeriksaan tepat', 'cari'], tx: ['Terapi tepat', 'pil'], ms: ['Paham konsepnya', 'kartu'], cg: ['Cegah duluan', 'perisai'] };
 const bintang = n => `<span class="bintang" role="img" aria-label="${n} dari 3 bintang">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.700.8-5 4.600 1.400 6.600-6-3.300-6 3.300 1.400-6.600-5-4.600 6.700-.8z"/></svg>`).join('')}</span>`;
 
@@ -143,8 +143,8 @@ const SEMUA = () => R.indeks.flatMap(kodeSoal), BATAS = id => id.includes('-d') 
 const nilaiSoal = (ok, dtk, id) => ok ? 100 + Math.round(50 * Math.max(0, 1 - dtk / BATAS(id))) : 0;
 const skor = h => h.reduce((n, [ok, d], i) => n + nilaiSoal(ok, d, T.id[i]), 0);
 function buatKode(x) {
-  const bit = []; const tulis = (v, n) => { for (let i = n - 1; i >= 0; i--) bit.push(v >> i & 1); }, S0 = SEMUA(); tulis(1, 4); tulis(x.benih, 16);
-  x.id.forEach(id => tulis(S0.indexOf(id), 9)); x.hasil.forEach(([ok, d]) => { tulis(ok ? 1 : 0, 1); tulis(Math.min(127, Math.round(d * 2)), 7); });
+  const bit = []; const tulis = (v, n) => { for (let i = n - 1; i >= 0; i--) bit.push(v >> i & 1); }, S0 = SEMUA(), nomor = x.id.map(id => S0.indexOf(id)), v2 = nomor.some(n => n > 511); tulis(v2 ? 2 : 1, 4); tulis(x.benih, 16); // versi 2 memakai nomor soal 10 bit, dipakai hanya bila perlu supaya app lama tetap bisa membaca
+  nomor.forEach(n => tulis(n, v2 ? 10 : 9)); x.hasil.forEach(([ok, d]) => { tulis(ok ? 1 : 0, 1); tulis(Math.min(127, Math.round(d * 2)), 7); });
   const a = []; for (let i = 0; i < bit.length; i += 8) a.push(parseInt(bit.slice(i, i + 8).join('').padEnd(8, '0'), 2)); a.push(...new TextEncoder().encode(x.nama).slice(0, 30)); a.push(a.reduce((s, v) => (s * 31 + v) % 251, 7));
   return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
@@ -152,9 +152,9 @@ function bacaKode(k) {
   const m = String(k).match(/(?:lawan=|^|\s)([\w-]{35,100})(?:\s|$)/); if (!m) return null;
   try {
     const a = [...atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)), cek = a.pop(); if (cek !== a.reduce((s, v) => (s * 31 + v) % 251, 7)) return null;
-    const bit = a.slice(0, 24).map(v => v.toString(2).padStart(8, '0')).join(''); let p = 0; const baca = n => { const v = parseInt(bit.slice(p, p + n), 2); p += n; return v; }, S0 = SEMUA(); if (baca(4) !== 1) return null;
-    const benih = baca(16), id = Array.from({ length: 10 }, () => S0[baca(9)]), hasil = id.map(() => [!!baca(1), baca(7) / 2]); if (id.some(x => !x)) return null;
-    return { benih, id, hasil, nama: new TextDecoder().decode(new Uint8Array(a.slice(24))).replace(/[<>&"]/g, '').slice(0, 18) || 'Teman' };
+    const v = a[0] >> 4, kepala = v === 2 ? 25 : 24, bit = a.slice(0, kepala).map(v => v.toString(2).padStart(8, '0')).join(''); let p = 0; const baca = n => { const v = parseInt(bit.slice(p, p + n), 2); p += n; return v; }, S0 = SEMUA(); if (baca(4) !== v || v < 1 || v > 2) return null;
+    const benih = baca(16), id = Array.from({ length: 10 }, () => S0[baca(v === 2 ? 10 : 9)]), hasil = id.map(() => [!!baca(1), baca(7) / 2]); if (id.some(x => !x)) return null;
+    return { benih, id, hasil, nama: new TextDecoder().decode(new Uint8Array(a.slice(kepala))).replace(/[<>&"]/g, '').slice(0, 18) || 'Teman' };
   } catch { return null; }
 }
 const acakBenih = (a, s) => { a = [...a]; for (let i = a.length; i > 1;) { s = s * 1103515245 + 12345 & 0x7fffffff; const j = (s >> 8) % i--; [a[i], a[j]] = [a[j], a[i]]; } return a; }; // urutan sama di dua HP

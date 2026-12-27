@@ -5,7 +5,7 @@
 <title>Anamnesis, teman koas menuju UKNPDPD dan OSCE</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com; frame-src 'self' https://drive.google.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/pintu.js"></script>
-<meta name="description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
+<meta name="description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#42c6b8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b4544" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Anamnesis">
 <meta property="og:title" content="Anamnesis, teman koas menuju UKNPDPD dan OSCE">
-<meta property="og:description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
+<meta property="og:description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
 <meta property="og:url" content="https://futuredocan.github.io/">
 <meta property="og:image" content="https://futuredocan.github.io/aset/pratinjau.png">
 <meta property="og:image:width" content="1200">
@@ -45,14 +45,19 @@
 <link rel="modulepreload" href="js/latihan.js">
 <link rel="modulepreload" href="js/lawan.js">
 <link rel="modulepreload" href="js/masuk.js">
+<link rel="modulepreload" href="js/obat.js">
 <link rel="modulepreload" href="js/osce.js">
 <link rel="modulepreload" href="js/pasien.js">
+<link rel="modulepreload" href="js/pena.js">
 <link rel="modulepreload" href="js/progres.js">
+<link rel="modulepreload" href="js/resep.js">
 <link rel="modulepreload" href="js/rumah.js">
+<link rel="modulepreload" href="js/telaah.js">
 <link rel="modulepreload" href="js/tryout.js">
 <link rel="modulepreload" href="js/tutor.js">
 <link rel="modulepreload" href="js/video.js">
 <link rel="stylesheet" href="css/film.css">
+<link rel="stylesheet" href="css/resep.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -84,6 +89,10 @@
   <symbol id="i-petir" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol>
   <symbol id="i-suara" viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4V5.500l-5 4zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></symbol>
   <symbol id="i-bisu" viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4V5.500l-5 4zM17 9.500l5 5M22 9.500l-5 5"/></symbol>
+  <symbol id="i-resep" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 16V8h3.200a2.400 2.400 0 0 1 0 4.800H9M12 12.800l3.500 4.700M15.500 13.500L12 17.500"/></symbol>
+  <symbol id="i-seru" viewBox="0 0 24 24"><path d="M12 5v8.500M12 18.500v.1"/></symbol>
+  <symbol id="i-penghapus" viewBox="0 0 24 24"><path d="M8.500 19.500l-5-5a1.500 1.500 0 0 1 0-2l8.500-8.500a1.500 1.500 0 0 1 2 0l6 6a1.500 1.500 0 0 1 0 2l-7.500 7.500zM8 8.500l7.500 7.500M8.500 19.500H21"/></symbol>
+  <symbol id="i-urung" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 0 1 0 12h-4"/></symbol>
   <symbol id="koas" viewBox="0 0 44 72">
     <path d="M14 48h16l1 20h-7l-2-13-2 13h-7z" fill="#0f5f63"/><path d="M12 67h9v4H11zM23 67h9l1 4H23z" fill="#0b2b2e"/>
     <path d="M10 28c3-3 7-4 12-4s9 1 12 4l3 25H29l-1 3H16l-1-3H7z" fill="#fff"/><path d="M28 25c3 .7 5 1.700 6 3l3 25h-8l-1 3h-4z" fill="#d6e8e6"/>

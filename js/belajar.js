@@ -3,6 +3,8 @@ import { $, $$, esc, fmt, ikon, acak, AKSI, R, S, simpan, topik, soal, soalTopik
 import { bukaTutor, konteksTopik, konteksSoal } from './tutor.js';
 import { jumlahKartu } from './kartu.js';
 import { videoTopik, videoLantai } from './video.js';
+import { resepTopik } from './resep.js';
+import { daftarObat } from './obat.js';
 
 export const ke = h => { if (location.hash.slice(1) === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
 export let K = null; // sesi soal yang sedang berjalan
@@ -25,14 +27,15 @@ export async function halTopik(main, id) {
     const k = topikStase(t.st).filter(x => x.lt < t.lt && !lulus(x.id));
     main.innerHTML = `<div class="belajar"><div class="bar"><a class="bulat" href="#hari" aria-label="Kembali">${ikon('kiri')}</a><h1>Lantai ${t.lt} masih terkunci</h1></div><p class="inti">${esc(t.j)} butuh dasar yang belum kamu luluskan.</p><ul class="daftar">${k.map(x => `<li><b>${esc(x.j)}</b><div class="baris"><button class="tb kecilan tinta" data-a="teori" data-id="${x.id}">Teori</button><button class="tb kecilan" data-a="mcq" data-id="${x.id}">MCQ</button></div></li>`).join('')}</ul></div>`; return;
   }
-  const c = S.topik[id] ||= { t: Date.now() }, jml = t.k.length + 2, vid = videoTopik(id).length + (t.lt < 4 ? videoLantai(t.st, t.lt).length : 0);
+  const c = S.topik[id] ||= { t: Date.now() }, jml = t.k.length + 2, rs = resepTopik(id), rsKini = rs.find(x => !S.resep[x.id]?.s) || rs[0], vid = videoTopik(id).length + (t.lt < 4 ? videoLantai(t.st, t.lt).length : 0);
   main.innerHTML = `<article class="belajar"><div class="bar"><a class="bulat" href="#hari" aria-label="Kembali ke gedung">${ikon('kiri')}</a><h1>${esc(t.j)}</h1></div>
     <ol class="langkah"><li class="ini">Teori</li><li>Cek dasar</li><li>Kasus</li></ol><p class="inti">${esc(t.inti)}</p>
     <div class="deret" id="deret" tabindex="0" role="group" aria-label="Kartu teori">${t.k.map(k => `<section class="kartu"><h2>${esc(k[0])}</h2><ul>${k[1].map(b => `<li>${fmt(b)}</li>`).join('')}</ul></section>`).join('')}
       <section class="kartu ingat"><h2>Cara ingat</h2><p>${esc(t.ingat)}</p></section><section class="kartu jebak"><h2>Jebakan ujian</h2><ul>${t.jebak.map(b => `<li>${fmt(b)}</li>`).join('')}</ul></section></div>
     <div class="geser"><button class="bulat" data-a="kartu" data-n="-1" aria-label="Kartu sebelumnya">${ikon('kiri')}</button><span id="ke">1 dari ${jml}</span><button class="bulat" data-a="kartu" data-n="1" aria-label="Kartu berikutnya">${ikon('kanan')}</button></div>
     <div class="baris"><button class="tb utama" style="flex:1 1 200px" data-a="mcq" data-id="${id}">Cek dasar, 2 soal</button>${adaAi ? `<button class="tb" style="flex:1 1 160px" data-a="tutorTopik" data-id="${id}">${ikon('chat')}Tanya tutor</button>` : ''}</div>
-    <div class="kembar"><button data-a="dek" data-id="${id}">${ikon('kartu')}<b>Flashcard</b><small>${jumlahKartu(t)} kartu</small></button>${vid ? `<button data-a="videoTopik" data-id="${id}">${ikon('tonton')}<b>Video</b><small>${vid} dari Drive</small></button>` : ''}</div>
+    <div class="kembar"><button data-a="dek" data-id="${id}">${ikon('kartu')}<b>Flashcard</b><small>${jumlahKartu(t)} kartu</small></button>${vid ? `<button data-a="videoTopik" data-id="${id}">${ikon('tonton')}<b>Video</b><small>${vid} dari Drive</small></button>` : ''}${rs.length ? `<button data-a="tulisResep" data-id="${rsKini.id}">${ikon('resep')}<b>Tulis resep</b><small>${esc(rs.length > 1 ? `${rs.length} kasus` : rsKini.j)}</small></button>` : ''}</div>
+    ${t.o?.length ? `<section><h2 style="font-size:22px">Obat di topik ini</h2>${daftarObat(t.o)}</section>` : ''}
     <div class="sumber"><span>Acuan: ${esc(t.ref || 'disusun AI, cek ulang dengan PPK')}</span>${MANDIRI ? '' : `<button class="teks-tb" data-a="cariDrive" data-q="${esc((t.cari || [t.j])[0])}">Cari topik ini di Drive</button>`}</div></article>`;
   const d = $('#deret'), hitung = () => {
     if (!d.isConnected) return; // halaman sudah berganti

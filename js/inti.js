@@ -23,9 +23,9 @@ export function lembar(judul, html) {
 AKSI.tutupLembar = () => $('#lembar').close();
 
 /* ---------- Simpanan progres ---------- */
-const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota'];
+const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota', 'resep'];
 export const CATATAN = BAGIAN.slice(1); // semua selain pengaturan, dipakai saat mulai dari nol dan pindah perangkat
-export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, kartuku: {} };
+export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, resep: {}, kartuku: {} };
 let perangkatBaru = true; // belum pernah dipakai di sini: pengaturan dari akun yang menang
 try { const l = JSON.parse(localStorage.getItem(KUNCI) || '{}'); perangkatBaru = !l.profil; for (const k in l) if (S[k]) Object.assign(S[k], l[k]); } catch { /* tanpa simpanan lokal, app tetap jalan */ }
 delete S.profil.akar; // sisa versi pertama
@@ -110,7 +110,7 @@ export async function hapusKartuku(id) {
 }
 
 /* ---------- Materi ---------- */
-export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], video: [], akar: '', kode: '', isi: {} };
+export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', kode: '', isi: {} };
 /* Daftar video dan folder Drive ada di ruang pribadi akun (data/users/<id>/drive), bukan di berkas halaman, supaya tidak ikut terbagi saat halaman dibagikan */
 const RAK = 'bangsal-rak';
 export function pasangRak(x) { // mengembalikan true bila isinya berubah
@@ -123,10 +123,12 @@ export const akar = () => S.profil.folder || R.akar; // kosong = cari di seluruh
 async function ambil(f) { const r = await fetch(`data/${f}.json`); if (!r.ok) throw Error(f); return r.json(); }
 function daftarBuatan() { for (const t of Object.values(S.buatan)) { R.topik[t.id] = t; R.peta[t.id] = t; } }
 export async function muatDasar() {
-  [R.stase, R.indeks, R.osce] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce')]);
+  [R.stase, R.indeks, R.osce, R.resep] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce'), ambil('resep').catch(() => [])]); // tanpa kasus resep, app tetap jalan
   R.indeks.forEach(t => R.peta[t.id] = t); daftarBuatan();
 }
-export const muatStase = st => R.isi[st] ||= ambil(st).then(a => { a.forEach(t => { t.st = st; R.topik[t.id] = t; }); return a; }).catch(e => { delete R.isi[st]; throw e; });
+let janjiObat = null; // isi lemari obat, ikut termuat bersama stase farmakologi
+export const muatObat = () => janjiObat ||= ambil('obat').then(a => R.obat = a).catch(e => { janjiObat = null; throw e; });
+export const muatStase = st => R.isi[st] ||= Promise.all([ambil(st), st === 'farmakologi' ? muatObat() : null]).then(([a, o]) => { a.forEach(t => { t.st = st; if (o) t.o = o.filter(x => x.t === t.id); R.topik[t.id] = t; }); return a; }).catch(e => { delete R.isi[st]; throw e; });
 export const muatSemua = () => Promise.all(R.stase.map(s => muatStase(s.id)));
 export async function topik(id) { if (!R.topik[id] && R.peta[id]) await muatStase(R.peta[id].st); return R.topik[id]; }
 let janjiTo = null; // soal khusus tryout, dimuat hanya saat dibutuhkan
