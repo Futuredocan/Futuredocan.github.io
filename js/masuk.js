@@ -1,5 +1,5 @@
 // Masuk sekali dengan nama sendiri, ganti nama, serta memindahkan progres antarperangkat.
-import { $, $$, esc, AKSI, R, S, CATATAN, MANDIRI, DOKTER, dokter, simpan, simpanBuatan, lembar, kabar } from './inti.js';
+import { $, $$, esc, AKSI, R, S, CATATAN, MANDIRI, DOKTER, dokter, simpan, simpanBuatan, lembar, kabar, adaVideo } from './inti.js';
 import { adaGoogle } from './google.js';
 import { bukaPintu, lupakanKunci, pemilikKode } from './kunci.js';
 
@@ -27,13 +27,13 @@ export function halPintu(main, sebab, lanjut) {
   $('#pintu').onsubmit = async e => {
     e.preventDefault(); const i = $('#p-kode'), t = $('#pintu button'), p = $('#p-salah'), v = i.value.trim(); if (!v || t.disabled) return i.focus();
     t.disabled = true; t.innerHTML = '<span class="putar"></span>Membuka'; p.hidden = true; let r; try { r = /ANA1\./.test(v) ? 'progres' : await bukaPintu(v) || 'salah'; } catch { r = 'luring'; }
-    if (r === true) { await lanjut(); return kabar(`Terbuka. Halo, ${S.profil.nama || pemilikKode()}.`); } t.disabled = false; t.textContent = 'Buka'; p.textContent = SEBAB[r]; p.hidden = false; i.focus(); i.select();
+    if (r === true) { await lanjut(); const n = S.profil.nama || pemilikKode(); return kabar(n ? `Terbuka. Halo, ${n}.` : 'Terbuka.'); } t.disabled = false; t.textContent = 'Buka'; p.textContent = SEBAB[r]; p.hidden = false; i.focus(); i.select();
   };
 }
 
 /* ---------- Layar masuk: menulis papan nama ---------- */
 export function halMasuk(main, lanjut, tamu) { // tamu = datang dari tautan tantangan, cukup memakai nama
-  const google = adaGoogle && !tamu;
+  const google = adaGoogle && !tamu && adaVideo(); // akun Google hanya untuk pemegang kode penuh
   main.innerHTML = `<div class="masuk"><div class="masuk-isi">
     ${dokterPapan('<text id="papan" x="160" y="146" text-anchor="middle" font-size="17" font-weight="800" fill="#0b2b2e">?</text>')}
     <h1 class="merek-besar">${MEREK}</h1><p>Teman koas menuju UKNPDPD dan OSCE.</p>

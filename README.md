@@ -2,7 +2,7 @@
 
 Teman koas menuju UKNPDPD dan OSCE: https://futuredocan.github.io
 
-Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam bentuk terenkripsi (`data/*.bin`) dan hanya terbuka dengan kode pribadi. Kodenya tidak pernah ditulis di repo ini.
+Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam bentuk terenkripsi (`data/*.bin`) dan hanya terbuka dengan kode pribadi. Kodenya tidak pernah ditulis di repo ini. Daftar video memakai kunci tersendiri, jadi hanya terbuka untuk kode penuh (`Nama+video` saat dibuat).
 
 - 14 stase, 112 topik. Lantai Inti dan Lanjut terbuka setelah lantai di bawahnya lulus.
 - Battle lawan penyakit, duel satu HP, dan tantang teman lewat link.
@@ -23,7 +23,7 @@ Materi asli dibuka ke folder `materi/`, yang tidak ikut ke GitHub.
 ```
 KODE=... node alat/kunci.mjs buka          # data/*.bin menjadi materi/*.json
 KODE=... node alat/kunci.mjs tutup         # dikunci lagi, versi di sw.js ikut diperbarui
-KODE=... node alat/kunci.mjs tambah Nama   # kode baru untuk satu orang
+KODE=... node alat/kunci.mjs tambah Nama   # kode baru, boleh beberapa nama sekaligus
 KODE=a,b node alat/kunci.mjs ganti         # bila ada kode bocor: hanya kode yang disebut yang tetap berlaku
 ```
 

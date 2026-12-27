@@ -1,5 +1,5 @@
 // Google Drive: mencari dan membaca berkas lewat konektor milik pembuka halaman, lalu AI menyusun latihan baru darinya.
-import { $, esc, ikon, AKSI, R, S, simpan, simpanBuatan, stase, lembar, kabar, gdrive, tanya, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, denyut, terbuka, petik, dalamFolder, akar, MANDIRI, adaAi } from './inti.js';
+import { $, esc, ikon, AKSI, R, S, simpan, simpanBuatan, stase, lembar, kabar, gdrive, tanya, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, denyut, terbuka, petik, dalamFolder, akar, MANDIRI, adaAi, adaVideo } from './inti.js';
 import { K, ke, mulai, mulaiTopik } from './belajar.js';
 import { halVideo, catatLuar } from './video.js';
 import { adaGoogle, akun, sebab } from './google.js';
@@ -40,6 +40,7 @@ async function cari(tambah) {
   gambar();
 }
 export function halDrive(main) {
+  if (!adaVideo()) { main.innerHTML = '<section class="hero"><div class="isi" style="padding-block:14px 26px;grid-template-columns:minmax(0,1fr)"><div class="ajak" style="padding:0"><h1>Video tidak termasuk kodemu</h1><p>Videonya ada di folder Drive pribadi. Semua materi, soal, dan latihan lain tetap bisa kamu buka.</p><a class="tb tinta" style="margin-top:16px" href="#hari">Ke beranda</a></div></div></section>'; return; }
   if (D.st !== S.profil.stase) { D.st = S.profil.stase; D.q = ''; D.jejak = []; D.berkas = null; }
   const sambung = !MANDIRI || adaGoogle && akun(); if (!sambung) D.tab = 'video'; const tab = !sambung ? '' : `<div class="belah" role="group" aria-label="Isi Drive">${[['video', 'tonton', 'Video'], ['berkas', 'dokumen', 'Berkas dan TO']].map(([k, i, n]) => `<button data-a="tabDrive" data-k="${k}" aria-pressed="${D.tab === k}">${ikon(i)}${n}</button>`).join('')}</div>`;
   if (D.tab === 'video') {

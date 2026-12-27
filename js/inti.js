@@ -1,7 +1,8 @@
 // Fondasi: alat bantu, simpanan progres, data materi, aturan naik lantai, dan panggilan ke tutor AI serta Google Drive.
 import { pakai, MANDIRI } from './rumah.js';
-import { muat } from './kunci.js';
+import { muat, bisaVideo } from './kunci.js';
 export { MANDIRI };
+export const adaVideo = () => !MANDIRI || bisaVideo(); // di web mandiri, daftar video hanya terbuka untuk kode penuh
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);

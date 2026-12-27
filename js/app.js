@@ -1,5 +1,5 @@
 // Titik masuk: rute dari #alamat, menu, dan penyalur tombol.
-import { $, $$, esc, ikon, kabar, AKSI, R, S, MANDIRI, simpan, topik, muatDasar, sambungAwan, runtun, skp, denyut, salin } from './inti.js';
+import { $, $$, esc, ikon, kabar, AKSI, R, S, MANDIRI, simpan, topik, muatDasar, sambungAwan, runtun, skp, denyut, salin, adaVideo } from './inti.js';
 import { hot } from './rumah.js';
 import { halHari } from './hari.js';
 import { halTopik, K, pulihkan } from './belajar.js';
@@ -61,6 +61,7 @@ async function terkunci(d) { // web mandiri: materi baru dimuat setelah kode pri
 }
 async function mulai(d = {}) {
   if (MANDIRI && await terkunci(d)) return;
+  document.body.classList.toggle('tanpa-video', !adaVideo()); // kode tanpa video: menu Video tidak ditampilkan
   try { await muatDasar(); siap = true; } catch {
     $('#main').innerHTML = `<div class="belajar"><h1>Materi gagal dibuka</h1><p>Periksa koneksi internet, lalu muat ulang halaman ini.</p></div>`; return;
   }
