@@ -79,3 +79,4 @@
 .rencana+.teks-tb{margin-top:12px}
 @media(min-width:900px){.hero.rapor .isi{grid-template-columns:minmax(0,1fr);gap:16px;padding-block:22px 34px}.hero.rapor .garis-nbl{max-width:640px}.duel{height:calc(100dvh - 60px);max-width:640px;margin-inline:auto}}
 .cara-pasang{list-style:decimal;padding-left:24px;display:grid;gap:8px;margin:0}.cara-pasang li::marker{font-weight:800}
+.masuk .info{margin:-4px 0 0}.masuk .tb:disabled{opacity:.8}.masuk .tb .putar{margin-right:9px}

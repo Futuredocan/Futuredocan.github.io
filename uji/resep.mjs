@@ -1,7 +1,7 @@
-// Memeriksa semua kasus resep: contoh yang benar harus lulus telaah, begitu juga tiap obat penggantinya. Jalankan: node uji/resep.mjs
+// Memeriksa semua kasus resep: contoh yang benar harus lulus telaah, begitu juga tiap obat penggantinya. Jalankan setelah materinya dibuka dengan alat/kunci.mjs: node uji/resep.mjs
 import { readFileSync } from 'node:fs';
 import { telaah, romawi, bacaR, etiket, namaKunci, cocokNama, NAMA_BENTUK } from '../js/telaah.js';
-const baca = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url))), kasus = baca('resep'), topik = new Set(baca('indeks').map(t => t.id)), stase = new Set(baca('stase').map(s => s.id)); let salah = 0, n = 0;
+const baca = f => JSON.parse(readFileSync(new URL(`../materi/${f}.json`, import.meta.url))), kasus = baca('resep'), topik = new Set(baca('indeks').map(t => t.id)), stase = new Set(baca('stase').map(s => s.id)); let salah = 0, n = 0;
 const gagal = (id, t) => { salah++; console.log(`✗ ${id}: ${t}`); };
 const pro = k => ({ n: k.ps[0], jk: k.ps[1], u: k.ps[2], bb: k.ps[3], al: k.ps[4] }), isi = (k, r, ubah = {}) => ({ tgl: '1', pro: pro(k), atas: [k.iter && `Iter ${k.iter}x`, k.cito && 'Cito'].filter(Boolean).join(' '), r: r.map(t => ({ t, p: 1 })), ttd: 1, ...ubah });
 const S = { ac: 'a.c.', dc: 'd.c.', pc: 'p.c.', m: 'mane', v: 'vespere', n: 'nocte', hs: 'h.s.', '-': '' }, X = { ue: 'u.e.', od: 'o.d.', os: 'o.s.', ods: 'o.d.s.', ad: 'a.d.', as: 'a.s.', ads: 'a.d.s.', imm: 'i.m.m.', pv: 'p.v.', pr: 'p.r.', sl: 's.l.', sc: 's.c.', hdg: 'tiap lubang hidung', bab: 'tiap BAB', prn: 'p.r.n.', im: 'i.m.', iv: 'i.v.' };

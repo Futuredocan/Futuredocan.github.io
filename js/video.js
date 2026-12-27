@@ -61,13 +61,12 @@ async function uji(id) {
 }
 
 /* ---------- Bagian Video di menu Drive ---------- */
-const kunciVideo = '<section class="rak-film"><h2>Daftar video masih terkunci</h2><p style="margin:8px 0 14px;max-width:56ch">Video belajarnya ada di folder Drive pribadi. Masukkan kode video sekali saja, lalu daftarnya tersimpan di perangkat ini.</p><button class="tb utama" data-a="formKode">Masukkan kode</button></section>';
-const kunciGoogle = '<section class="rak-film"><h2>Nonton langsung di sini</h2><p style="margin:8px 0 14px;max-width:56ch">Masuk dengan akun Google yang punya akses ke folder. Daftar videonya terbuka sendiri dan diputar tanpa pindah ke Drive.</p><button class="tb google" style="width:auto" data-a="masukGoogle">Masuk dengan Google</button></section>';
+const tanpaDaftar = '<section class="rak-film"><h2>Daftar video gagal dimuat</h2><p style="margin:8px 0 14px;max-width:56ch">Periksa koneksi internet, lalu muat ulang web ini.</p></section>';
 const judulLain = () => R.video.length ? 'Versi lain di Drive' : 'Video di Drive-mu';
 export function halVideo(k, st) {
   const s = stase(st), kasus = R.video.filter(v => v.jn === 'kasus' && v.st === st), skill = R.video.filter(v => v.jn === 'skill' && v.st === st), osce = R.video.filter(v => v.jn === 'osce' && v.st === st), resep = R.video.filter(v => v.jn === 'resep');
   const bagian = (j, a, p = '') => a.length ? `<section class="rak-film"><h2>${j}</h2>${p ? `<p class="kecil">${p}</p>` : ''}${baris(a)}</section>` : '';
-  if (MANDIRI && !R.video.length) { k.innerHTML = adaGoogle && !akun() ? kunciGoogle + kunciVideo : kunciVideo; return; }
+  if (MANDIRI && !R.video.length) { k.innerHTML = tanpaDaftar; return; }
   k.innerHTML = `${ajakGoogle()}${[1, 2, 3].map(l => bagian(`Lantai ${l}, ${['', 'kelas dasar', 'kelas lengkap', 'kelas intensif'][l]}`, videoLantai(st, l), lantaiBuka(st, l) ? '' : `Terbuka setelah Lantai ${l - 1} lulus.`)).join('')}
     ${bagian('Kasus pendek per topik', kasus)}${bagian(`Keterampilan ${esc(s.n)}`, skill)}${bagian('Kelas OSCE', osce)}${bagian('Menulis resep', resep)}
     ${MANDIRI && !(adaGoogle && akun()) ? akar() ? `<section class="rak-film"><h2>Berkas dan TO</h2><p class="kecil">PDF, soal, dan video lain dibuka langsung di Google Drive.</p><a class="tb" style="margin-top:12px" href="https://drive.google.com/drive/folders/${encodeURIComponent(akar())}" target="_blank" rel="noopener">Buka folder Drive ${ikon('keluar')}</a></section>` : '' : `<section class="rak-film" id="video-lain"><h2>${judulLain()}</h2><p class="kecil">${R.video.length ? `Batch lama, prediksi, dan pembahasan TO untuk ${esc(s.n)}.` : `${awan.tanya ? 'Sedang membuka daftar video di akunmu.' : 'Belum ada daftar video di akun ini.'} Kamu bisa mencari video ${esc(s.n)} langsung di Google Drive-mu.`}</p><button class="tb" style="margin-top:12px" data-a="videoLain">Cari di Drive</button></section>`}`;

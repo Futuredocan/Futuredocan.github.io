@@ -14,14 +14,15 @@ import { halUjian, halUji, halRapor } from './tryout.js';
 import { halResep, halKertas, W, pulihkanResep } from './resep.js';
 import { halObat } from './obat.js';
 import { halAtlas } from './gambar.js';
-import { halMasuk, terimaPindahan, terimaKode, masukDariPindahan } from './masuk.js';
+import { halMasuk, halPintu, terimaPindahan, masukDariPindahan } from './masuk.js';
+import { sudahBuka, bukaPintu } from './kunci.js';
 import { halBioskop, tutupFilm } from './bioskop.js';
 import { halBaca, tutupBaca } from './baca.js';
 import { adaGoogle, sambut, mulaiSinkron, kabariSebab } from './google.js';
 
 const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas };
 const PENUH = ['main', 'flash', 'laga', 'duel', 'tantang', 'uji']; // halaman tanpa menu bawah
-let lama = '', titipan = ''; // tautan tantangan atau pindahan yang dibuka sebelum masuk
+let siap = false, lama = '', titipan = ''; // tautan tantangan atau pindahan yang dibuka sebelum masuk
 function gambar() {
   let h = location.hash.slice(1) || 'hari'; const m = $('#main'), kirim = h.match(/^(lawan|pindah|kode)=(.+)$/);
   if (kirim) { titipan = h; history.replaceState(null, '', '#hari'); h = 'hari'; }
@@ -35,7 +36,7 @@ function gambar() {
   t ? halTopik(m, t[1]) : o ? halStation(m, o[1]) : rs ? halKertas(m, rs[1]) : rp ? halRapor(m, rp[1]) : vd ? (vd[1] === 'v' ? halBioskop : halBaca)(m, vd[2]) : (RUTE[h] || halHari)(m);
   if (lama !== h) { $('#kabar').classList.remove('ada'); scrollTo(0, 0); if (lama) m.focus({ preventScroll: true }); } lama = h; if (titipan) buka();
 }
-const TAUTAN = { lawan: terima, kode: terimaKode, pindah: terimaPindahan, ulang: terimaPindahan };
+const TAUTAN = { lawan: terima, kode: () => kabar('Web ini sudah terbuka di perangkat ini.'), pindah: terimaPindahan, ulang: terimaPindahan };
 function buka() { const [, jenis, isi] = titipan.match(/^(\w+)=(.+)$/); titipan = ''; TAUTAN[jenis](isi); }
 document.addEventListener('click', e => {
   const v = e.target.closest('a[data-v]'); if (v) return mulaiTonton(v.dataset.v);
@@ -43,9 +44,9 @@ document.addEventListener('click', e => {
   e.preventDefault(); AKSI[b.dataset.a]?.(b.dataset, b); clearTimeout(simpanSesi.t); simpanSesi.t = setTimeout(simpanSesi, 500); setTimeout(cekTonton, 60);
 });
 $('#lembar').addEventListener('click', e => { if (e.target.id === 'lembar') e.target.close(); });
-addEventListener('hashchange', gambar);
+addEventListener('hashchange', () => { if (siap) gambar(); else if (/^#kode=/.test(location.hash)) mulai(); });
 // Sesi soal dan station disimpan di perangkat, supaya tidak hilang saat HP menutup halaman di latar belakang
-const SESI = 'bangsal-sesi', simpanSesi = () => { try { localStorage.setItem(SESI, JSON.stringify({ t: Date.now(), K, O: keadaan(), F, W })); } catch { /* penuh atau diblokir */ } };
+const SESI = 'bangsal-sesi', simpanSesi = () => { if (siap) try { localStorage.setItem(SESI, JSON.stringify({ t: Date.now(), K, O: keadaan(), F, W })); } catch { /* penuh atau diblokir */ } };
 function sesiLama() {
   try { const s = JSON.parse(localStorage.getItem(SESI) || 'null'); if (!s || Date.now() - s.t > 432e5) return {}; return { K: s.K && !s.K.tamat && s.K.mode !== 'kilat' ? s.K : null, O: s.O && s.O.fase !== 'nilai' ? s.O : null, F: s.F && s.F.i < s.F.a.length ? s.F : null, W: s.W?.isi ? s.W : null }; } catch { return {}; }
 }
@@ -53,8 +54,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { den
 addEventListener('pagehide', simpanSesi);
 
 const muatTopikSesi = k => Promise.all([...new Set([k.topik, ...(k.q || []).map(q => q.t)].filter(Boolean))].map(topik));
+async function terkunci(d) { // web mandiri: materi baru dimuat setelah kode pribadinya cocok. Kode juga boleh datang dari tautan #kode=
+  const t = location.hash.match(/^#kode=([\w-]+)$/)?.[1]; if (t) history.replaceState(null, '', '#hari'); let r;
+  try { r = t && await bukaPintu(t) || await sudahBuka(); } catch { return false; } if (r === true) return false; // gagal memuat ditangani mulai()
+  document.body.classList.add('fokus', 'belum-masuk'); halPintu($('#main'), r || (t ? 'salah' : ''), () => mulai(d)); return true;
+}
 async function mulai(d = {}) {
-  try { await muatDasar(); } catch {
+  if (MANDIRI && await terkunci(d)) return;
+  try { await muatDasar(); siap = true; } catch {
     $('#main').innerHTML = `<div class="belajar"><h1>Materi gagal dibuka</h1><p>Periksa koneksi internet, lalu muat ulang halaman ini.</p></div>`; return;
   }
   const g = await sambut(t => { document.body.classList.add('fokus'); $('#main').innerHTML = `<div class="belajar"><div class="proses"><span class="putar"></span>${t}</div></div>`; }); if (g.ke) history.replaceState(null, '', g.ke);

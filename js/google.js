@@ -1,7 +1,6 @@
 // Akun Google di web mandiri: masuk sekali, kunci Drive diperbarui diam-diam, dan progres disimpan di ruang tersembunyi Drive milik pengguna sendiri.
 import { GOOGLE } from './rumah.js';
 import { $, S, R, AKSI, awan, satukan, isiSimpanan, simpan, lembar, kabar } from './inti.js';
-import { bukaKode } from './masuk.js';
 
 export const adaGoogle = !!GOOGLE?.id;
 const IZIN = { data: 'https://www.googleapis.com/auth/drive.appdata', drive: 'https://www.googleapis.com/auth/drive.readonly' }, NAMA = 'anamnesis.json';
@@ -61,7 +60,7 @@ const lewat = async (b, alat) => new Response(b.stream().pipeThrough(alat)); let
 async function kerja(baru) {
   if (!orang || !punya('data')) return; kotor = false; let ubah = false;
   const a = (await (await api(`/drive/v3/files?spaces=appDataFolder&orderBy=createdTime&fields=files(id,modifiedTime)&q=${encodeURIComponent(`name = '${NAMA}' and trashed = false`)}`)).json()).files || [], sama = a.length === 1 && lihat?.id === a[0].id && lihat.t === a[0].modifiedTime;
-  let jauh = sama ? lihat.isi : ''; if (!sama) for (const f of a) { const r = await api(`/drive/v3/files/${f.id}?alt=media`); let t; try { t = await (await lewat(await r.blob(), new DecompressionStream('gzip'))).text(); const x = JSON.parse(t); if (satukan(x, baru)) ubah = true; if (x.kode && !R.video.length && await bukaKode(x.kode, true)) ubah = true; jauh = a.length === 1 ? t : ''; } catch { /* berkas rusak, ditimpa di bawah */ } }
+  let jauh = sama ? lihat.isi : ''; if (!sama) for (const f of a) { const r = await api(`/drive/v3/files/${f.id}?alt=media`); let t; try { t = await (await lewat(await r.blob(), new DecompressionStream('gzip'))).text(); const x = JSON.parse(t); if (satukan(x, baru)) ubah = true; jauh = a.length === 1 ? t : ''; } catch { /* berkas rusak, ditimpa di bawah */ } }
   if (!S.profil.nama) { S.profil.nama = depan(); simpan('profil'); } const isi = JSON.stringify(urut(isiSimpanan())); let t = a[0]?.modifiedTime, id = a[0]?.id;
   if (isi !== jauh) {
     const z = await (await lewat(new Blob([isi]), new CompressionStream('gzip'))).blob();
@@ -70,12 +69,6 @@ async function kerja(baru) {
   }
   for (const f of a.slice(1)) await api(`/drive/v3/files/${f.id}`, { method: 'DELETE' }).catch(() => {}); // dua perangkat pernah membuat berkas bersamaan
   lihat = { id, t, isi }; awan.kapan = Date.now(); awan.ada = true; if (ubah) segarkan(true);
-}
-const teks = s => new TextEncoder().encode(s), sari = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', teks(s))), bita = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function bukaDaftar() { // daftar video terbuka sendiri bila akun ini bisa melihat salah satu berkas kuncinya di Drive
-  if (R.video.length || !punya('drive')) return; const x = await (await fetch('data/rak.json')).json(); if (!x.g) return;
-  const a = (await (await api(`/drive/v3/files?${new URLSearchParams({ q: x.q, pageSize: 200, fields: 'files(id)' })}`)).json()).files || [];
-  for (const { id } of a) { const g = x.g[[...(await sari(`cap${x.s}${id}`))].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('')]; if (!g) continue; const k = await crypto.subtle.importKey('raw', await sari(`kunci${x.s}${id}`), 'AES-GCM', false, ['decrypt']); return bukaKode(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bita(g.i) }, k, bita(g.d))), true); }
 }
 export const sinkron = baru => jalan ||= kerja(baru).catch(e => { kotor = true; throw e; }).finally(() => { jalan = null; });
 const coba = () => sinkron().catch(() => { /* dicoba lagi saat ada perubahan atau halaman dibuka lagi */ });
@@ -101,7 +94,7 @@ export async function sambut(layar) { // mengolah jawaban Google, atau menyegark
     layar(dulu ? 'Menyambungkan akun Google' : 'Mengambil progresmu');
     try {
       const u = (await (await api('/drive/v3/about?fields=user(displayName,emailAddress)')).json()).user; const baru = u.emailAddress !== dulu; orang = { n: u.displayName || '', e: u.emailAddress }; tulis('anamnesis-akun', orang);
-      if (punya('data')) await sinkron(baru); await bukaDaftar().catch(() => { /* masih bisa dibuka dengan kode */ }); if (!S.profil.nama) { S.profil.nama = depan(); simpan('profil'); }
+      if (punya('data')) await sinkron(baru); if (!S.profil.nama) { S.profil.nama = depan(); simpan('profil'); }
       return { ke: t.k, kabar: baru ? `Halo, ${S.profil.nama}. Akun Google tersambung.` : '', galat: punya('data') && punya('drive') ? null : { code: 'izin' } };
     } catch (e) { return { ke: t.k, galat: e }; }
   }

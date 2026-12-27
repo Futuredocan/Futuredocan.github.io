@@ -1,6 +1,6 @@
-// Memeriksa data/gambar.json: berkas, tempatnya di materi, dan soal bergambar. Jalankan: node uji/gambar.mjs
+// Memeriksa materi/gambar.json: berkas, tempatnya di materi, dan soal bergambar. Jalankan setelah materinya dibuka dengan alat/kunci.mjs: node uji/gambar.mjs
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-const web = new URL('../', import.meta.url), D = f => JSON.parse(readFileSync(new URL(`data/${f}.json`, web), 'utf8'));
+const web = new URL('../', import.meta.url), D = f => JSON.parse(readFileSync(new URL(`materi/${f}.json`, web), 'utf8'));
 const G = D('gambar'), to = D('to'), T = {}; for (const s of D('stase')) for (const t of D(s.id)) T[t.id] = t;
 let n = 0; const salah = [], cek = (ok, t) => { n++; if (!ok) salah.push(t); };
 const JENIS = ['an', 'pa', 'mi', 'da', 'ra', 'kl', 'ba'], judul = new Set();

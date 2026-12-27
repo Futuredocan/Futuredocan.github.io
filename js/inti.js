@@ -1,5 +1,6 @@
 // Fondasi: alat bantu, simpanan progres, data materi, aturan naik lantai, dan panggilan ke tutor AI serta Google Drive.
 import { pakai, MANDIRI } from './rumah.js';
+import { muat } from './kunci.js';
 export { MANDIRI };
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -62,7 +63,7 @@ export function simpan(...nama) {
   nama.forEach(n => { clearTimeout(antre[n]); antre[n] = setTimeout(() => kirim(n), 900); }); awan.titip?.();
 }
 /* Progres dari akun Google (web mandiri): satu berkas berisi semua bagian, digabung per catatan */
-export const isiSimpanan = () => ({ v: 1, ...S, ...(R.kode ? { kode: R.kode } : {}) });
+export const isiSimpanan = () => ({ v: 1, ...S });
 export function satukan(x, baru) { // baru = akun ini pertama kali disambungkan di sini, jadi pengaturan dari akun yang menang
   let ubah = false; if (baru) perangkatBaru = true; for (const n of BAGIAN) if (x[n] && gabung(n, x[n])) ubah = true; perangkatBaru = false;
   for (const id in x.kartuku || {}) if (!S.kartuku[id] && !S.profil.hps[id]) { S.kartuku[id] = x.kartuku[id]; ubah = true; }
@@ -110,21 +111,21 @@ export async function hapusKartuku(id) {
 }
 
 /* ---------- Materi ---------- */
-export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', kode: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
-/* Daftar video dan folder Drive ada di ruang pribadi akun (data/users/<id>/drive), bukan di berkas halaman, supaya tidak ikut terbagi saat halaman dibagikan */
+export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
+/* Daftar video dan folder Drive: di web mandiri ikut terkunci bersama materi (data/rak.bin), di app lama ada di ruang pribadi akun (data/users/<id>/drive) */
 const RAK = 'bangsal-rak';
 export function pasangRak(x) { // mengembalikan true bila isinya berubah
-  const isi = { akar: String(x?.akar || ''), video: Array.isArray(x?.video) ? salin(x.video) : [], kode: String(x?.kode || '') }, baru = JSON.stringify(isi);
-  if (baru === JSON.stringify({ akar: R.akar, video: R.video, kode: R.kode })) return false; Object.assign(R, isi);
+  const isi = { akar: String(x?.akar || ''), video: Array.isArray(x?.video) ? salin(x.video) : [] }, baru = JSON.stringify(isi);
+  if (baru === JSON.stringify({ akar: R.akar, video: R.video })) return false; Object.assign(R, isi); if (MANDIRI) return true;
   try { isi.akar || isi.video.length ? localStorage.setItem(RAK, baru) : localStorage.removeItem(RAK); } catch { /* penuh atau diblokir */ } return true;
 }
-try { pasangRak(JSON.parse(localStorage.getItem(RAK) || 'null')); } catch { /* menunggu akun tersambung */ }
+try { MANDIRI ? localStorage.removeItem(RAK) : pasangRak(JSON.parse(localStorage.getItem(RAK) || 'null')); } catch { /* menunggu akun tersambung */ }
 export const akar = () => S.profil.folder || R.akar; // kosong = cari di seluruh Drive
-async function ambil(f) { const r = await fetch(`data/${f}.json`); if (!r.ok) throw Error(f); return r.json(); }
+const ambil = f => MANDIRI ? muat(f) : fetch(`data/${f}.json`).then(r => { if (!r.ok) throw Error(f); return r.json(); });
 function daftarBuatan() { for (const t of Object.values(S.buatan)) { R.topik[t.id] = t; R.peta[t.id] = t; } }
 export async function muatDasar() {
-  let gb; [R.stase, R.indeks, R.osce, R.resep, gb] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce'), ambil('resep').catch(() => []), ambil('gambar').catch(() => null)]); // tanpa kasus resep atau gambar, app tetap jalan
-  if (gb) R.gambar = gb;
+  let gb, rk; [R.stase, R.indeks, R.osce, R.resep, gb, rk] = await Promise.all([ambil('stase'), ambil('indeks'), ambil('osce'), ambil('resep').catch(() => []), ambil('gambar').catch(() => null), MANDIRI ? ambil('rak').catch(() => null) : null]); // tanpa kasus resep, gambar, atau daftar video, app tetap jalan
+  if (gb) R.gambar = gb; if (rk) pasangRak(rk);
   R.indeks.forEach(t => R.peta[t.id] = t); daftarBuatan();
 }
 let janjiObat = null; // isi lemari obat, ikut termuat bersama stase farmakologi
