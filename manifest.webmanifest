@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Anamnesis",
   "short_name": "Anamnesis",
-  "description": "Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.",
+  "description": "Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout soal UKNPDPD dengan pembahasan. Lantai lanjut terbuka setelah dasarnya lulus.",
   "lang": "id",
   "dir": "ltr",
   "start_url": "./",

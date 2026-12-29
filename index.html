@@ -5,7 +5,7 @@
 <title>Anamnesis, teman koas menuju UKNPDPD dan OSCE</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://api.github.com; frame-src 'self' https://drive.google.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <script src="js/pintu.js"></script>
-<meta name="description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
+<meta name="description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout soal UKNPDPD dengan pembahasan. Lantai lanjut terbuka setelah dasarnya lulus.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#42c6b8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b4544" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Anamnesis">
 <meta property="og:title" content="Anamnesis, teman koas menuju UKNPDPD dan OSCE">
-<meta property="og:description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout bulanan dengan rapor. Lantai lanjut terbuka setelah dasarnya lulus.">
+<meta property="og:description" content="Belajar UKNPDPD dan OSCE per stase: teori singkat, MCQ, battle, flashcard, latihan menulis resep, lemari obat, dan tryout soal UKNPDPD dengan pembahasan. Lantai lanjut terbuka setelah dasarnya lulus.">
 <meta property="og:url" content="https://futuredocan.github.io/">
 <meta property="og:image" content="https://futuredocan.github.io/aset/pratinjau.png">
 <meta property="og:image:width" content="1200">
@@ -59,6 +59,7 @@
 <link rel="modulepreload" href="js/telaah.js">
 <link rel="modulepreload" href="js/tryout.js">
 <link rel="modulepreload" href="js/tutor.js">
+<link rel="modulepreload" href="js/ukn.js">
 <link rel="modulepreload" href="js/video.js">
 <link rel="modulepreload" href="js/wajib.js">
 <link rel="stylesheet" href="css/film.css">
@@ -66,6 +67,7 @@
 <link rel="stylesheet" href="css/gambar.css">
 <link rel="stylesheet" href="css/akun.css">
 <link rel="stylesheet" href="css/wajib.css">
+<link rel="stylesheet" href="css/ukn.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -135,7 +137,7 @@
     <a href="#hari" data-n="hari"><svg class="ik" aria-hidden="true"><use href="#i-gedung"/></svg><span>Hari ini</span></a>
     <a href="#battle" data-n="battle"><svg class="ik" aria-hidden="true"><use href="#i-laga"/></svg><span>Battle</span></a>
     <a href="#kartu" data-n="kartu"><svg class="ik" aria-hidden="true"><use href="#i-kartu"/></svg><span>Kartu</span></a>
-    <a href="#ujian" data-n="ujian"><svg class="ik" aria-hidden="true"><use href="#i-ujian"/></svg><span>Ujian</span></a>
+    <a href="#ukn" data-n="ujian"><svg class="ik" aria-hidden="true"><use href="#i-ujian"/></svg><span>Ujian</span></a>
     <a href="#drive" data-n="drive"><svg class="ik" aria-hidden="true"><use href="#i-video"/></svg><span>Video</span></a>
     <a href="#progres" data-n="progres"><svg class="ik" aria-hidden="true"><use href="#i-grafik"/></svg><span>Progres</span></a>
   </nav>

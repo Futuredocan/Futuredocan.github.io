@@ -11,6 +11,7 @@ import { halKartu, halFlash, F, pulihkanFlash, muatKartu } from './kartu.js';
 import { mulaiTonton, cekTonton } from './video.js';
 import { halBattle, halLaga, halDuel, halTantang, terima } from './battle.js';
 import { halUjian, halUji, halRapor } from './tryout.js';
+import { halUkn, halBahas } from './ukn.js';
 import { halResep, halKertas, W, pulihkanResep } from './resep.js';
 import { halObat } from './obat.js';
 import { halAtlas } from './gambar.js';
@@ -21,7 +22,7 @@ import { halBioskop, tutupFilm } from './bioskop.js';
 import { halBaca, tutupBaca } from './baca.js';
 import { adaGoogle, sambut, mulaiSinkron, kabariSebab } from './google.js';
 
-const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas, wajib: halWajib, akun: halAkun };
+const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, ukn: halUkn, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas, wajib: halWajib, akun: halAkun };
 function halAkun(m) { // Kelola akun hanya ada untuk pengelola, jadi dimuat saat dibuka
   if (!aku()?.kelola) return halHari(m); m.innerHTML = '<div class="belajar"><div class="proses"><span class="putar"></span>Membuka daftar akun</div></div>';
   import('./kelola.js').then(x => { if (location.hash === '#akun') x.halKelola(m); }, () => { m.innerHTML = '<div class="belajar"><h1>Halaman ini gagal dibuka</h1><p>Periksa koneksi internet, lalu muat ulang.</p></div>'; });
@@ -31,14 +32,14 @@ let siap = false, lama = '', titipan = ''; // tautan tantangan atau pindahan yan
 function gambar() {
   let h = location.hash.slice(1) || 'hari'; const m = $('#main'), kirim = h.match(/^(lawan|pindah|kode|masuk)=(.+)$/);
   if (kirim) { titipan = h; history.replaceState(null, '', '#hari'); h = 'hari'; }
-  const baru = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = baru || !!t || !!rp || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' || h === 'atlas' || h === 'wajib' ? 'hari' : h === 'akun' ? 'progres' : h;
+  const baru = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), bh = h.match(/^bahas-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = baru || !!t || !!rp || !!bh || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' || h === 'ukn' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' || h === 'atlas' || h === 'wajib' ? 'hari' : h === 'akun' ? 'progres' : h;
   tutupFilm(); tutupBaca(); document.body.classList.toggle('fokus', fokus || !!o); document.body.classList.toggle('di-meja', h === 'flash' && !baru); document.body.classList.toggle('di-arena', (h === 'laga' || h === 'duel') && !baru); document.body.classList.toggle('belum-masuk', baru);
   if (baru && titipan.startsWith('pindah=')) { const isi = titipan.slice(7); titipan = ''; return masukDariPindahan(isi).then(ok => { if (!ok) titipan = `ulang=${isi}`; gambar(); if (ok) kabar(`Halo, ${S.profil.nama}. Progresmu sudah pindah.`); }); }
   if (baru) { lama = 'masuk'; return halMasuk(m, () => { gambar(); if (titipan) buka(); }, titipan.startsWith('lawan=')); }
   $$('#nav a').forEach(a => a.dataset.n === menu ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('#skor').innerHTML = `<span title="Hari beruntun">${ikon('api')}${runtun()}</span><span title="SKP terkumpul">${skp()} SKP</span><button class="inisial" data-a="${MANDIRI ? 'akunku' : 'gantiNama'}" aria-label="${esc(S.profil.nama)}, ${MANDIRI ? 'akun' : 'ganti nama'}">${esc([...S.profil.nama][0].toUpperCase())}</button>`;
   catatNama(S.profil.nama); if (lama !== h) for (const d of ['#lembar', '#lup']) if ($(d)?.open) $(d).close();
-  t ? halTopik(m, t[1]) : o ? halStation(m, o[1]) : rs ? halKertas(m, rs[1]) : rp ? halRapor(m, rp[1]) : vd ? (vd[1] === 'v' ? halBioskop : halBaca)(m, vd[2]) : (RUTE[h] || halHari)(m);
+  t ? halTopik(m, t[1]) : o ? halStation(m, o[1]) : rs ? halKertas(m, rs[1]) : rp ? halRapor(m, rp[1]) : bh ? halBahas(m, bh[1]) : vd ? (vd[1] === 'v' ? halBioskop : halBaca)(m, vd[2]) : (RUTE[h] || halHari)(m);
   if (lama !== h) { $('#kabar').classList.remove('ada'); scrollTo(0, 0); if (lama) m.focus({ preventScroll: true }); } lama = h; if (titipan) buka();
 }
 const TAUTAN = { lawan: terima, kode: isi => masukLewat('kode', isi), masuk: isi => masukLewat('masuk', isi), pindah: terimaPindahan, ulang: terimaPindahan };
@@ -71,7 +72,7 @@ async function siapkanAkun(d) { // false = berhenti di halaman masuk
 let diperiksa = 0;
 async function cekAkun() { let r; try { r = await periksa(); } catch { return; } if (r) diperiksa = Date.now(); if (!r || r === 'ya') return; if (r === 'ubah') return nantiMuatUlang(); muatUlang({ sebab: r, u: aku()?.u }); return henti(); }
 // Muat ulang saat pengguna sedang di halaman menu, tidak pernah di tengah soal atau isian
-const nantiMuatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres', 'resep', 'obat', 'atlas', 'wajib'].includes(location.hash.slice(1)) && !$('dialog[open]') && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', nantiMuatUlang, { once: true }); };
+const nantiMuatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'ukn', 'osce', 'drive', 'progres', 'resep', 'obat', 'atlas', 'wajib'].includes(location.hash.slice(1)) && !$('dialog[open]') && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', nantiMuatUlang, { once: true }); };
 if (MANDIRI && !window.__diam) {
   const cek = jeda => { if (siap && !document.hidden && Date.now() - diperiksa > jeda) cekAkun(); }; setInterval(cek, 18e4, 17e4); addEventListener('online', () => cek(0)); document.addEventListener('visibilitychange', () => cek(3e4));
   addEventListener('storage', e => { if (e.key === 'anamnesis-masuk' && !masihSaya()) location.reload(); }); // keluar atau berganti akun di tab lain
@@ -88,7 +89,7 @@ async function mulai(d = {}) {
   if (d.K) { try { const t = await muatTopikSesi(d.K); if (t.every(Boolean)) pulihkan(d.K); } catch { /* materi sesi lama tidak termuat, mulai dari beranda */ } }
   if (d.F) { try { await muatKartu(d.F.a); pulihkanFlash(d.F); } catch { /* sama */ } }
   gambar(); if (g.galat) kabariSebab(g.galat); else if (g.kabar || pesan.gagal) kabar(g.kabar || SEBAB[pesan.gagal]); else if (pesan.halo && S.profil.nama) kabar(`Halo, ${S.profil.nama}.`); if (!g.galat) cekTonton(true);
-  const segar = rak => { const h = location.hash.slice(1) || 'hari'; if (document.body.classList.contains('belum-masuk') ? S.profil.nama : (['hari', 'progres', 'osce', 'kartu', 'battle', 'ujian', 'resep'].includes(h) || rak && $('#video-isi')) && !document.activeElement?.matches('input,select,textarea') && !$('#lembar').open) { const y = scrollY; gambar(); scrollTo(0, y); } }; adaGoogle ? mulaiSinkron(segar) : sambungAwan(segar);
+  const segar = rak => { const h = location.hash.slice(1) || 'hari'; if (document.body.classList.contains('belum-masuk') ? S.profil.nama : (['hari', 'progres', 'osce', 'kartu', 'battle', 'ujian', 'ukn', 'resep'].includes(h) || rak && $('#video-isi')) && !document.activeElement?.matches('input,select,textarea') && !$('#lembar').open) { const y = scrollY; gambar(); scrollTo(0, y); } }; adaGoogle ? mulaiSinkron(segar) : sambungAwan(segar);
 }
 // Saat versi baru terbit, sesi soal dan station yang sedang berjalan dikembalikan
 hot?.snapshot?.(() => salin({ K, O: keadaan(), F, W }));

@@ -113,7 +113,7 @@ export async function hapusKartuku(id) {
 }
 
 /* ---------- Materi ---------- */
-export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, wajib: null, video: [], akar: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
+export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, wajib: null, ukn: {}, uknDaftar: null, video: [], akar: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
 /* Daftar video dan folder Drive: di web mandiri ikut terkunci bersama materi (data/rak.bin), di app lama ada di ruang pribadi akun (data/users/<id>/drive) */
 const RAK = 'bangsal-rak';
 export function pasangRak(x) { // mengembalikan true bila isinya berubah
@@ -139,11 +139,17 @@ let janjiTo = null; // soal khusus tryout, dimuat hanya saat dibutuhkan
 export const muatTo = () => janjiTo ||= ambil('to').then(x => R.to = x).catch(e => { janjiTo = null; throw e; });
 let janjiWajib = null; // daftar penyakit wajib tahu dan berapa kali keluar di ujian
 export const muatWajib = () => janjiWajib ||= ambil('wajib').then(x => R.wajib = { ...x, e: x.e.map(([id, n, s, k, l, t, a, b, c, f, o, q, w]) => ({ id, n, s, k, l, t: t ? t.split(' ') : [], a, b, c, f: [...f].map(Number), j: [...f].reduce((y, z) => y + +z, 0), o, q, w: w ? w.split(' ') : [] })) }).catch(e => { janjiWajib = null; throw e; });
+const janjiUkn = {}; // paket tryout soal UKNPDPD, satu berkas per periode ujian
+export const muatDaftarUkn = () => janjiUkn.daftar ||= ambil('ukn').then(a => R.uknDaftar = a).catch(e => { delete janjiUkn.daftar; throw e; });
+export const muatUkn = p => janjiUkn[p] ||= ambil(p).then(x => R.ukn[p] = { ...x, k: Object.fromEntries(x.q.map(q => [q[8], q])) }).catch(e => { delete janjiUkn[p]; throw e; });
+export const paketUkn = id => [...new Set(id.map(x => x.match(/-(u\d+)x/)?.[1]).filter(Boolean))]; // paket yang dibutuhkan sekumpulan nomor soal
 export const stase = id => R.stase.find(s => s.id === id) || R.stase[0];
 
 /* Soal: jawaban benar selalu ditulis pertama di data, lalu diacak saat tampil */
 export function soal(id) {
-  const [t, n] = id.split('-'), x = R.topik[t], m = R.gambar; if (!x) return null;
+  const [t, n] = id.split('-'), x = R.topik[t], m = R.gambar;
+  if (n[0] === 'u') { const [p, no] = n.split('x'), q = R.ukn[p]?.k[no]; return q ? { id, t, q: q[0], o: acak(q[1].map((s, i) => ({ s, ok: !i, n: i }))), e: q[2], k: null, jn: q[3], ai: false, gb: q[4], ge: q[5], w: q[6] } : null; } // u soal UKNPDPD, bernomor asli di rekapnya
+  if (!x) return null;
   const d = n[0] === 'd', g = n[0] === 'g', q = (d ? x.d : g ? m.s[t] : n[0] === 't' ? R.to?.[t] : x.s)?.[+n.slice(1)]; if (!q) return null; // d dasar, s kasus, t tryout, g soal bergambar
   return { id, t, q: q[0], o: acak(q[1].map((s, i) => ({ s, ok: !i, n: i }))), e: q[2], k: d ? q[3] : null, jn: d ? 'ms' : q[3] || 'tx', ai: !!x.tambahan, gb: g ? q[4] : m.q[id], ge: m.e[id] }; // gb gambar di soal, ge gambar di pembahasan
 }

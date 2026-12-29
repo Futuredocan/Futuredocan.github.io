@@ -1,5 +1,5 @@
 // Halaman topik (kartu teori) dan mesin soal: cek dasar, kegiatan, kasus, ulangan, simulasi, dan permainan.
-import { $, $$, esc, fmt, ikon, acak, AKSI, R, S, simpan, topik, soal, soalTopik, muatStase, muatTo, topikStase, lulus, terbuka, lantaiBuka, LANTAI, stase, salahJatuhTempo, catat, denyut, tambahSkp, lembar, kabar, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, persenStase, adaAi, MANDIRI, dokter } from './inti.js';
+import { $, $$, esc, fmt, ikon, acak, AKSI, R, S, simpan, topik, soal, soalTopik, muatStase, muatTo, muatUkn, paketUkn, topikStase, lulus, terbuka, lantaiBuka, LANTAI, stase, salahJatuhTempo, catat, denyut, tambahSkp, lembar, kabar, tanyaJson, keSoal, FORMAT_SOAL, pesanAi, persenStase, adaAi, MANDIRI, dokter } from './inti.js';
 import { bukaTutor, konteksTopik, konteksSoal } from './tutor.js';
 import { jumlahKartu } from './kartu.js';
 import { videoTopik, videoLantai } from './video.js';
@@ -64,7 +64,7 @@ export function siapkan(b) { // bentuk acak untuk butir permainan
 }
 export async function mulaiUlang() {
   const id = salahJatuhTempo().slice(0, 15); if (!id.length) return kabar('Tidak ada soal yang jatuh tempo hari ini.');
-  try { await Promise.all([...new Set(id.map(x => R.peta[x.split('-')[0]].st))].map(muatStase).concat(id.some(x => x.includes('-t')) ? muatTo() : [])); } catch { return kabar('Soal gagal dimuat. Coba lagi.'); }
+  try { await Promise.all([...new Set(id.map(x => R.peta[x.split('-')[0]].st))].map(muatStase).concat(id.some(x => x.includes('-t')) ? muatTo() : [], paketUkn(id).map(muatUkn))); } catch { return kabar('Soal gagal dimuat. Coba lagi.'); }
   const q = acak(id.map(soal).filter(Boolean)); if (!q.length) return kabar('Soal gagal dimuat. Coba lagi.');
   mulai({ mode: 'ulang', judul: 'Ulang soal yang pernah salah', q });
 }

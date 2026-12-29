@@ -1,0 +1,17 @@
+/* Tryout soal UKNPDPD: tiap periode berupa sobekan kalender, tiap bagian yang selesai menyalakan satu ruas */
+.belah.tab-ujian{grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px}.tab-ujian a{padding-inline:4px}
+@media(max-width:899px){.hero-uji:has(.tab-ujian) .kalender-sobek{top:84px}}@media(max-width:599px){.tab-ujian a{flex-direction:column;gap:1px;font-size:13px;min-height:56px;letter-spacing:-.01em}.tab-ujian .ik{width:20px;height:20px}}
+.daftar-ukn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 34px;margin-top:10px}.daftar-ukn li{border-bottom:1px solid var(--garis)}
+.daftar-ukn button{width:100%;border:0;background:none;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:15px;align-items:center;text-align:left;padding:13px 0;cursor:pointer}.daftar-ukn button>span b,.daftar-ukn small{display:block}.daftar-ukn button>span>b{font-size:18px;line-height:1.25}.daftar-ukn small{font-size:14px;color:var(--pudar)}.daftar-ukn button>.ik{width:20px;height:20px}
+.sobek{display:grid;border-radius:12px;overflow:hidden;background:#fff;color:#0b2b2e;text-align:center;border-bottom:4px solid #d3ebe6;box-shadow:0 0 0 1px #0b2b2e1f}.sobek i{font-style:normal;font-weight:800;font-size:13px;background:#d2283a;color:#fff;padding:2px 0}.daftar-ukn .sobek b{font-size:27px;font-weight:800;line-height:1.25;letter-spacing:-.03em}
+.ruas{display:flex;gap:4px;margin-top:7px;max-width:170px}.ruas i{flex:1;height:7px;border-radius:4px;background:var(--garis)}.ruas i.nyala{background:var(--kunyit);box-shadow:inset 0 0 0 1px #0b2b2e33}
+.nilai-ukn{font-size:28px;font-weight:800;letter-spacing:-.02em}.nilai-ukn.lulus{color:var(--benar)}.nilai-ukn.kurang{color:var(--merah)}
+.asal-ukn p{margin-top:8px;max-width:62ch}.asal-ukn dl{margin:14px 0 0;display:grid;gap:10px}.asal-ukn dt{font-weight:700}.asal-ukn dd{margin:0;font-size:15px;color:var(--pudar)}
+/* Pembahasan per nomor */
+.tanda-bahas{font-weight:800;font-size:15px;padding:6px 13px;border-radius:99px;background:var(--merah);color:var(--bg)}.tanda-bahas.ok{background:var(--benar)}
+.opsi.terkunci>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;border:2px solid var(--garis);background:var(--panel);border-radius:16px;padding:11px 14px;min-height:56px;font-weight:500;line-height:1.4}.opsi.terkunci i{font-style:normal;font-weight:800;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--lapis)}.opsi.terkunci small{display:block;font-size:14px;font-weight:700}.opsi.terkunci .ok small{color:var(--benar)}.opsi.terkunci .no small{color:var(--merah)}
+.opsi.terkunci .ok{border-color:var(--benar);background:var(--benar2)}.opsi.terkunci .no{border-color:var(--merah);background:var(--merah2)}.opsi.terkunci .ok i{background:var(--benar);color:var(--bg)}.opsi.terkunci .no i{background:var(--merah);color:var(--bg)}
+.uraian{display:grid;gap:12px;background:var(--lapis);border-radius:20px;padding:18px}.uraian h2{font-size:20px}.uraian>p{line-height:1.6}
+.uji-bawah.tiga{grid-template-columns:64px 1fr minmax(64px,auto)}.petak .benar{background:var(--benar2);border-color:var(--benar)}.petak .keliru{background:var(--merah2);border-color:var(--merah)}
+.foto-ekg{margin:0}.keping:disabled{opacity:.5;cursor:default}
+@media(min-width:900px){.uji-bawah.tiga{grid-template-columns:120px 1fr 120px}}

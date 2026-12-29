@@ -1,5 +1,6 @@
 // Gambar asli: anatomi, PA, lab mikro, apusan darah, rontgen, dan tanda klinis. Dipakai di kartu teori, soal, pembahasan, flashcard, dan halaman Atlas.
 import { $, esc, fmt, ikon, acak, AKSI, R, MANDIRI, denyut } from './inti.js';
+import { ekgSvg, IRAMA } from './ekg.js';
 
 export const JENIS_GAMBAR = { an: 'Anatomi', pa: 'PA', mi: 'Lab mikro', da: 'Apusan darah', ra: 'Rontgen, CT, USG', kl: 'Tanda klinis', ba: 'Bagan' };
 const BUKU = { a: ['Anatomy and Physiology', 'https://openstax.org/details/books/anatomy-and-physiology'], m: ['Microbiology', 'https://openstax.org/details/books/microbiology'] };
@@ -9,10 +10,11 @@ export const sumberGambar = id => { const x = g(id), b = BUKU[x.o]; return `${x.
 
 /* cara: 'tanya' = sedang menjadi soal, nama dan keterangannya belum boleh terlihat atau terbaca pembaca layar; 'polos' = tanpa keterangan di bawahnya; 'daftar' = sama, baru dimuat saat terlihat */
 export function foto(id, cara, daftar) {
+  const irama = /^ekg:/.test(id) && id.slice(4); if (irama) return `<figure class="foto foto-ekg">${ekgSvg(irama, cara === 'tanya' ? '' : IRAMA[irama][0])}</figure>`; // rekaman EKG digambar, bukan foto
   const x = g(id), tanya = cara === 'tanya'; if (!x) return '';
   return `<figure class="foto"><button data-a="lihatGambar" data-id="${id}" ${tanya ? 'data-t="1"' : daftar ? `data-d="${daftar.join(' ')}"` : ''} aria-label="Perbesar ${tanya ? `gambar soal, ${JENIS_GAMBAR[x.n]}` : esc(x.j)}"><img src="${berkas(id)}" width="${x.w}" height="${x.h}" alt="" ${tanya || cara === 'polos' ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}><i>${ikon('cari')}</i></button>${cara ? '' : `<figcaption><b>${esc(x.j)}</b> ${fmt(x.k)}</figcaption>`}</figure>`;
 }
-export const kapsi = (id, soal) => { const x = g(id); return x ? `<p class="kapsi">${/-g\d/.test(soal) ? `Gambar: <b>${esc(x.j)}</b>` : `<b>${esc(x.j)}</b> ${fmt(x.k)}`}</p>` : ''; }; // soal bergambar sudah menjelaskan gambarnya sendiri, cukup namanya
+export const kapsi = (id, soal) => { const irama = /^ekg:/.test(id) && IRAMA[id.slice(4)]; if (irama) return `<p class="kapsi"><b>${irama[0]}</b> ${irama[1]}</p>`; const x = g(id); return x ? `<p class="kapsi">${/-g\d/.test(soal) ? `Gambar: <b>${esc(x.j)}</b>` : `<b>${esc(x.j)}</b> ${fmt(x.k)}`}</p>` : ''; }; // soal bergambar sudah menjelaskan gambarnya sendiri, cukup namanya
 const kecil = (id, daftar) => `<button class="foto-kecil" data-a="lihatGambar" data-id="${id}" data-d="${daftar.join(' ')}"><img src="${berkas(id, 1)}" width="360" height="270" alt="" loading="lazy" decoding="async"><b>${esc(g(id).j)}</b></button>`;
 export const gambarTopik = t => (R.gambar.t[t] || []).map(x => x[0]);
 export function gambarKartu(t, i, sudah = []) { // gambar untuk satu kartu teori: satu tampil penuh, beberapa tampil berjajar; yang sudah tampil tidak diulang
