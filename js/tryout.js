@@ -1,5 +1,5 @@
 // Tryout: tiap selesai stase dan sebulan sekali, lengkap dengan rapor yang menunjukkan apa yang harus dipelajari dulu.
-import { $, esc, fmt, ikon, acak, AKSI, R, S, JENIS, simpan, soal, muatStase, muatSemua, muatTo, topikStase, lulus, terbuka, lantaiBuka, stase, catat, denyut, tambahSkp, lembar, kabar, persenStase } from './inti.js';
+import { $, esc, fmt, ikon, acak, AKSI, R, S, JENIS, simpan, soal, muatStase, muatSemua, muatTo, topikStase, lulus, terbuka, lantaiBuka, stase, catat, denyut, tambahSkp, lembar, kabar, tamatStase } from './inti.js';
 import { laci } from './kunci.js';
 import { ke } from './belajar.js';
 import { nama } from './masuk.js';
@@ -19,7 +19,7 @@ const terakhir = (j, st) => riwayat().filter(e => e.j === j && (!st || e.st === 
 export function bulanan() { // boleh lagi satu bulan setelah tryout bulanan terakhir
   const a = terakhir('bulan'); if (!a) return { siap: true }; const d = new Date(a.t); d.setHours(0, 0, 0, 0); const h = d.getDate(); d.setMonth(d.getMonth() + 1); if (d.getDate() !== h) d.setDate(0); return { siap: Date.now() >= d.getTime(), kapan: d, akhir: a };
 }
-export const toStaseSiap = st => persenStase(st) === 1 && !terakhir('stase', st);
+export const toStaseSiap = st => tamatStase(st) && !terakhir('stase', st);
 export const sesiUji = () => U;
 
 /* ---------- Memilih soal ---------- */
@@ -28,8 +28,9 @@ function pemilih() { // soal khusus tryout dan soal bergambar dulu, lalu yang pa
   const lihat = {}; riwayat().forEach(e => uraikan(e).forEach(x => { (lihat[x.id] ||= { n: 0, t: 0 }).n++; lihat[x.id].t = e.t; })); const pakai = new Set();
   return t => { const id = ['t0', 't1', 'g0', 'g1', 'g2', 'g3', 's0', 's1', 's2'].map(n => `${t}-${n}`).filter(i => !pakai.has(i) && soal(i)).map(i => ({ i, k: [lihat[i]?.n || 0, /-[tg]\d/.test(i) ? 0 : 1, lihat[i]?.t || 0, Math.random()] })).sort((a, b) => a.k.map((v, j) => v - b.k[j]).find(Boolean) || 0)[0]?.i; if (id) pakai.add(id); return id; };
 }
-function rata(stases, n) { // satu topik bergiliran dari tiap stase sampai cukup
-  const a = acak(stases).map(st => acak(topikStase(st)).map(t => t.id)), h = []; while (h.length < n && a.some(x => x.length)) for (const x of a) if (x.length && h.length < n) h.push(x.pop()); return h;
+export const berbobot = (a, f = t => t.f?.[0] || 0) => a.map(t => [t, Math.random() ** (1 / (f(t) + 4))]).sort((x, y) => x[1] - y[1]).map(x => x[0]); // acak, tetapi yang sering keluar di ujian lebih sering berada di akhir
+function rata(stases, n) { // satu topik bergiliran dari tiap stase sampai cukup, diambil dari akhir
+  const a = acak(stases).map(st => berbobot(topikStase(st)).map(t => t.id)), h = []; while (h.length < n && a.some(x => x.length)) for (const x of a) if (x.length && h.length < n) h.push(x.pop()); return h;
 }
 function pilihBulan(n) {
   const kecil = R.stase.map(s => s.id).filter(s => !BESAR.includes(s)), semua = R.indeks.map(t => t.id), besar = R.indeks.filter(t => BESAR.includes(t.st)).map(t => t.id);
@@ -94,7 +95,7 @@ function grafik(a) { // skor dari waktu ke waktu dengan garis batas lulus
 }
 export function halUjian(main) {
   const b = bulanan(), a = riwayat(), k = new Date(), jalan = U && `<div class="lanjutkan"><p><b>${esc(judulUji(U))}</b><br>Berhenti di nomor ${U.i + 1} dari ${U.id.length}, sisa ${jam(U.sisa)}</p><a class="tb kecilan tinta" href="#uji">Lanjutkan</a></div>`;
-  const tglKal = b.siap ? k : b.kapan, bar = R.stase.map(s => { const t = topikStase(s.id), l = t.filter(x => lulus(x.id)).length, e = terakhir('stase', s.id); return { s, n: t.length, l, e, siap: l === t.length }; }).sort((p, q) => (q.siap && !q.e) - (p.siap && !p.e) || q.l / q.n - p.l / p.n);
+  const tglKal = b.siap ? k : b.kapan, bar = R.stase.map(s => { const t = topikStase(s.id), l = t.filter(x => lulus(x.id)).length, e = terakhir('stase', s.id); return { s, n: t.length, l, e, siap: tamatStase(s.id) }; }).sort((p, q) => (q.siap && !q.e) - (p.siap && !p.e) || q.l / q.n - p.l / p.n);
   main.innerHTML = `<section class="hero"><div class="isi hero-uji"><div class="ajak">${tabUjian('to')}<h1>${b.siap ? 'Tryout bulanan siap' : `Tryout berikutnya ${tanggal(b.kapan)}`}</h1><p>${b.siap ? 'Sekali sebulan, soal baru dari semua stase. Selesai mengerjakan, kamu dapat rapor berisi apa yang harus dipelajari dulu.' : `Skor terakhir ${koma((b.akhir.b / b.akhir.n * 100).toFixed(0))}. Sambil menunggu, bereskan rencana belajarmu atau ambil tryout stase.`}</p>
       <div class="baris">${U ? '' : b.siap ? '<button class="tb utama" data-a="siapBulan">Mulai tryout</button>' : `<button class="tb utama" data-a="rapor" data-t="${b.akhir.t}">Buka rapor terakhir</button>`}</div></div>
       <div class="kalender-sobek" aria-hidden="true"><i>${tglKal.toLocaleDateString('id-ID', { month: 'long' })}</i><b>${tglKal.getDate()}</b><span>${b.siap ? 'hari ini' : 'tryout'}</span></div></div></section>
@@ -125,7 +126,7 @@ export async function halRapor(main, t) {
 }
 Object.assign(AKSI, {
   siapBulan: () => lembar('Tryout bulanan', `<p>Soalnya baru, tanpa pembahasan sampai dikumpulkan. Boleh dijeda: waktu berhenti saat app ditutup.</p><form id="to-form" class="pilihan-to">${[[150, 'Penuh seperti ujian asli, semua topik kena'], [100, 'Semua stase dan hampir semua topik kena'], [50, 'Gambaran cepat per stase']].map(([n, k], i) => `<label><input type="radio" name="n" value="${n}" ${i ? '' : 'checked'}><span><b>${n} soal, ${menit(n)} menit</b><small>${k}</small></span></label>`).join('')}<button class="tb utama">Mulai sekarang</button></form>`) && ($('#to-form').onsubmit = e => { e.preventDefault(); e.submitter.disabled = true; mulaiTo('bulan', '', +new FormData(e.target).get('n')); }),
-  toStase: d => { const s = stase(d.st), e = terakhir('stase', s.id), k = topikStase(s.id).filter(t => !lulus(t.id)); if (U) return kabar('Selesaikan dulu tryout yang sedang berjalan.'); if (k.length) return kabar(`Luluskan dulu ${k.slice(0, 2).map(t => t.p).join(', ')}${k.length > 2 ? ` dan ${k.length - 2} topik lagi` : ''}.`); lembar(`Tryout ${s.n}`, `<p>20 soal dalam 27 menit, tanpa pembahasan sampai dikumpulkan.${e ? ` Skor terakhirmu ${Math.round(e.b / e.n * 100)}.` : ''}</p><button class="tb utama" data-a="mulaiToStase" data-st="${s.id}">${e ? 'Ulangi tryout' : 'Mulai tryout'}</button>${e ? `<button class="tb" data-a="rapor" data-t="${e.t}">Buka rapor</button>` : ''}`); },
+  toStase: d => { const s = stase(d.st), e = terakhir('stase', s.id), k = topikStase(s.id).filter(t => !lulus(t.id)); if (U) return kabar('Selesaikan dulu tryout yang sedang berjalan.'); if (k.length && !tamatStase(s.id)) return kabar(`Luluskan dulu ${k.slice(0, 2).map(t => t.p).join(', ')}${k.length > 2 ? ` dan ${k.length - 2} topik lagi` : ''}.`); lembar(`Tryout ${s.n}`, `<p>20 soal dalam 27 menit, tanpa pembahasan sampai dikumpulkan.${e ? ` Skor terakhirmu ${Math.round(e.b / e.n * 100)}.` : ''}</p><button class="tb utama" data-a="mulaiToStase" data-st="${s.id}">${e ? 'Ulangi tryout' : 'Mulai tryout'}</button>${e ? `<button class="tb" data-a="rapor" data-t="${e.t}">Buka rapor</button>` : ''}`); },
   mulaiToStase: d => mulaiTo('stase', d.st), jawabUji: d => { const i = U.i, n = +d.n; if (U.aw[i] == null) U.aw[i] = n; U.jw[i] = n; denyut(); titip(); halUji($('#main')); }, raguUji: () => { U.rg[U.i] = U.rg[U.i] ? 0 : 1; titip(); halUji($('#main')); },
   pindahUji: d => { U.i = Math.max(0, Math.min(U.id.length - 1, U.i + +d.n)); denyut(); titip(); halUji($('#main')); scrollTo(0, 0); $('#stem')?.focus({ preventScroll: true }); }, lompatUji: d => { U.i = +d.i; titip(); $('#lembar').close(); halUji($('#main')); scrollTo(0, 0); },
   daftarUji: () => daftarUji(), jedaUji: () => { titip(); simpan('hari'); ke('ujian'); kabar('Tryout dijeda. Waktunya ikut berhenti.'); },

@@ -6,6 +6,7 @@ import { videoTopik, videoLantai } from './video.js';
 import { resepTopik } from './resep.js';
 import { daftarObat } from './obat.js';
 import { foto, kapsi, gambarKartu, kartuGambar, gambarTopik } from './gambar.js';
+import { seringTopik, isiTopik } from './wajib.js';
 
 export const ke = h => { if (location.hash.slice(1) === h) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = h; };
 export let K = null; // sesi soal yang sedang berjalan
@@ -30,14 +31,15 @@ export async function halTopik(main, id) {
   }
   const c = S.topik[id] ||= { t: Date.now() }, jml = t.k.length + t.k.filter((_, i) => kartuGambar(id, i, '')).length + 2, rs = resepTopik(id), rsKini = rs.find(x => !S.resep[x.id]?.s) || rs[0], vid = videoTopik(id).length + (t.lt < 4 ? videoLantai(t.st, t.lt).length : 0), gbr = gambarTopik(id);
   main.innerHTML = `<article class="belajar"><div class="bar"><a class="bulat" href="#hari" aria-label="Kembali ke gedung">${ikon('kiri')}</a><h1>${esc(t.j)}</h1></div>
-    <ol class="langkah"><li class="ini">Teori</li><li>Cek dasar</li><li>Kasus</li></ol><p class="inti">${esc(t.inti)}</p>
+    <ol class="langkah"><li class="ini">Teori</li><li>Cek dasar</li><li>Kasus</li></ol><p class="inti">${esc(t.inti)}</p>${seringTopik(R.peta[id])}
     <div class="deret" id="deret" tabindex="0" role="group" aria-label="Kartu teori">${t.k.map((k, i) => `<section class="kartu"><h2>${esc(k[0])}</h2><ul>${k[1].map(b => `<li>${fmt(b)}</li>`).join('')}</ul></section>${kartuGambar(id, i, k[0])}`).join('')}
       <section class="kartu ingat"><h2>Cara ingat</h2><p>${esc(t.ingat)}</p></section><section class="kartu jebak"><h2>Jebakan ujian</h2><ul>${t.jebak.map(b => `<li>${fmt(b)}</li>`).join('')}</ul></section></div>
     <div class="geser"><button class="bulat" data-a="kartu" data-n="-1" aria-label="Kartu sebelumnya">${ikon('kiri')}</button><span id="ke">1 dari ${jml}</span><button class="bulat" data-a="kartu" data-n="1" aria-label="Kartu berikutnya">${ikon('kanan')}</button></div>
     <div class="baris"><button class="tb utama" style="flex:1 1 200px" data-a="mcq" data-id="${id}">Cek dasar, 2 soal</button>${adaAi ? `<button class="tb" style="flex:1 1 160px" data-a="tutorTopik" data-id="${id}">${ikon('chat')}Tanya tutor</button>` : ''}</div>
     <div class="kembar"><button data-a="dek" data-id="${id}">${ikon('kartu')}<b>Flashcard</b><small>${jumlahKartu(t)} kartu</small></button>${gbr.length ? `<button data-a="lihatGambar" data-id="${gbr[0]}" data-d="${gbr.join(' ')}">${ikon('foto')}<b>Gambar</b><small>${gbr.length} gambar asli</small></button>` : ''}${vid ? `<button data-a="videoTopik" data-id="${id}">${ikon('tonton')}<b>Video</b><small>${vid} dari Drive</small></button>` : ''}${rs.length ? `<button data-a="tulisResep" data-id="${rsKini.id}">${ikon('resep')}<b>Tulis resep</b><small>${esc(rs.length > 1 ? `${rs.length} kasus` : rsKini.j)}</small></button>` : ''}</div>
-    ${t.o?.length ? `<section><h2 style="font-size:22px">Obat di topik ini</h2>${daftarObat(t.o)}</section>` : ''}
+    ${t.o?.length ? `<section><h2 style="font-size:22px">Obat di topik ini</h2>${daftarObat(t.o)}</section>` : ''}<section id="wajib-topik"></section>
     <div class="sumber"><span>Acuan: ${esc(t.ref || 'disusun AI, cek ulang dengan PPK')}</span>${MANDIRI ? '' : `<button class="teks-tb" data-a="cariDrive" data-q="${esc((t.cari || [t.j])[0])}">Cari topik ini di Drive</button>`}</div></article>`;
+  if (R.peta[id].f) isiTopik(id, $('#wajib-topik'));
   const d = $('#deret'), hitung = () => {
     if (!d.isConnected) return; // halaman sudah berganti
     const n = Math.min(jml - 1, Math.round(d.scrollLeft / ((d.scrollWidth - d.clientWidth) / (jml - 1) || 1)));
@@ -131,7 +133,7 @@ const adeganLift = lt => `<svg class="adegan" viewBox="0 0 260 204" role="img" a
 const adeganGedung = () => `<svg class="adegan" viewBox="0 0 260 204" role="img" aria-label="Semua lampu gedung menyala"><path fill="var(--langit)" d="M0 0h260v204H0z"/><path fill="var(--tembok)" d="M34 204V26a12 12 0 0 1 12-12h168a12 12 0 0 1 12 12v178z"/>${[0, 1, 2].map(b => [0, 1, 2].map(k => jendelaSvg(48 + k * 59, 140 - b * 56, `class="lampu" style="--d:${.3 + b * .5 + k * .16}s"`)).join('')).join('')}<path fill="var(--aspal)" d="M0 194h260v10H0z"/></svg>`;
 function hasil(main) {
   const n = K.q.length, daftarSalah = K.q.filter((q, i) => q.o && !q.jenis && (K.jw[i] == null || !q.o[K.jw[i]]?.ok));
-  const ulasan = daftarSalah.length ? `<h2 style="margin-top:8px">Yang perlu dilihat lagi</h2><ul class="daftar">${daftarSalah.map(q => `<li><p>${fmt(q.q)}</p>${q.gb ? foto(q.gb, 'daftar') : ''}<p><b>${esc(q.o.find(o => o.ok).s)}</b></p><p class="kecil">${fmt(q.e)}</p>${q.ge ? foto(q.ge) : ''}${q.t && R.peta[q.t] ? `<button class="teks-tb" style="justify-self:start" data-a="teori" data-id="${q.t}">Teori ${esc(R.peta[q.t].p)}</button>` : ''}</li>`).join('')}</ul>` : '';
+  const ulasan = daftarSalah.length ? `<h2 style="margin-top:8px">Yang perlu dilihat lagi</h2><ul class="daftar">${daftarSalah.map(q => `<li><p>${fmt(q.q)}</p>${q.gb ? foto(q.gb, 'daftar') : ''}<p><b>${esc(q.o.find(o => o.ok).s)}</b></p><p class="kecil">${fmt(q.e)}</p>${q.ge ? foto(q.ge) : ''}${q.w ? `<button class="teks-tb" style="justify-self:start" data-a="wajib" data-id="${q.w}">Buka ringkasannya</button>` : ''}${q.t && R.peta[q.t] ? `<button class="teks-tb" style="justify-self:start" data-a="teori" data-id="${q.t}">Teori ${esc(R.peta[q.t].p)}</button>` : ''}</li>`).join('')}</ul>` : '';
   let h = '';
   if (K.mode === 'topik') {
     const t = R.topik[K.topik], lanjut = topikStase(t.st).find(x => !lulus(x.id) && lantaiBuka(t.st, x.lt));
@@ -143,8 +145,8 @@ function hasil(main) {
     h = `<p class="angka">${K.poin || 0}</p><h1>dari ${maks} poin</h1><p class="inti">${esc(K.judul)}. ${K.poin >= maks * .7 ? 'Tajam. Naikkan taruhannya di ronde berikut.' : 'Lumayan untuk pemanasan. Ronde kedua biasanya lebih baik.'}</p><div class="baris"><button class="tb utama" data-a="main" data-g="${K.g}" ${K.j ? `data-j="${K.j}"` : ''}>Main lagi</button><a class="tb" href="#battle">Selesai</a></div>`;
   } else {
     const p = Math.round(K.benar / n * 100), ujian = K.mode === 'sim';
-    h = `<p class="angka">${p}%</p><h1>${K.benar} dari ${n} benar</h1><p class="inti">${ujian ? (p >= NBL ? `Di atas ${NBL}, patokan aman dari nilai batas lulus CBT Februari 2026 (66,38).` : `Masih di bawah ${NBL}. Nilai batas lulus CBT 2026 pernah 66,38 (Februari) dan 60,00 (Agustus).`) : K.mode === 'video' ? 'Kalau ada yang meleset, ulang bagian videonya atau buka teorinya.' : K.mode === 'ulang' ? 'Soal yang benar akan muncul lagi lebih lama. Yang salah kembali besok.' : 'Soal ini disusun AI dari bahanmu.'}</p>
-      <div class="baris">${K.mode === 'drive' ? '<button class="tb utama" data-a="driveLagi">Bagian berikutnya</button><a class="tb" href="#drive">Kembali ke Drive</a>' : `<a class="tb utama" href="#${ujian ? 'ujian' : K.mode === 'video' ? 'drive' : 'hari'}">Selesai</a>`}</div>${ulasan}`;
+    h = `<p class="angka">${p}%</p><h1>${K.benar} dari ${n} benar</h1><p class="inti">${ujian ? (p >= NBL ? `Di atas ${NBL}, patokan aman dari nilai batas lulus CBT Februari 2026 (66,38).` : `Masih di bawah ${NBL}. Nilai batas lulus CBT 2026 pernah 66,38 (Februari) dan 60,00 (Agustus).`) : K.mode === 'video' ? 'Kalau ada yang meleset, ulang bagian videonya atau buka teorinya.' : K.mode === 'ulang' ? 'Soal yang benar akan muncul lagi lebih lama. Yang salah kembali besok.' : K.mode === 'wajib' ? K.j === 'tebak' ? 'Yang benar masuk daftar paham. Yang salah kembali ke daftar yang harus dipelajari.' : 'Yang salah kembali ke daftar yang harus dipelajari.' : 'Soal ini disusun AI dari bahanmu.'}</p>
+      <div class="baris">${K.mode === 'drive' ? '<button class="tb utama" data-a="driveLagi">Bagian berikutnya</button><a class="tb" href="#drive">Kembali ke Drive</a>' : K.mode === 'wajib' ? `<button class="tb utama" data-a="kuisWajib" data-j="${K.j}">Sepuluh soal lagi</button><a class="tb" href="#wajib">Selesai</a>` : `<a class="tb utama" href="#${ujian ? 'ujian' : K.mode === 'video' ? 'drive' : 'hari'}">Selesai</a>`}</div>${ulasan}`;
   }
   main.innerHTML = `<div class="kuis hasil">${h}</div>`;
 }
@@ -171,7 +173,7 @@ Object.assign(AKSI, {
     if (K.pilih != null) return; K.pilih = i; K.jw[K.i] = i; const ok = b.o[i].ok;
     if (b.jenis === 'dx') { if (ok) { K.poin = (K.poin || 0) + b.c.length + 1 - b.lihat; tambahSkp(b.c.length + 1 - b.lihat); } denyut(); return gambar(); }
     if (K.mode === 'main') { if (ok) { K.poin = (K.poin || 0) + 1; tambahSkp(1); } denyut(); return gambar(); }
-    if (ok) K.benar++; b.gagal = !ok; catat(b, ok); gambar();
+    if (ok) K.benar++; b.gagal = !ok; catat(b, ok); if (b.w) AKSI.nilaiWajib(b.w, ok, K.j); gambar();
   },
   petunjuk: () => { K.q[K.i].lihat++; gambar(); },
   cocok: (d, tb) => {
@@ -194,6 +196,6 @@ Object.assign(AKSI, {
       Object.assign(K, { tamat: false, antara: false, fase: 'kasus', q, i: 0, benar: 0, jw: [], pilih: null }); halKuis($('#main')); scrollTo(0, 0);
     } catch (e) { tb.disabled = false; tb.textContent = 'Minta 3 kasus baru'; kabar(pesanAi(e)); }
   },
-  keluarKuis: () => { const m = K?.mode; K = null; clearInterval(detak); ke(m === 'drive' || m === 'video' ? 'drive' : m === 'sim' ? 'ujian' : m === 'main' || m === 'kilat' ? 'battle' : 'hari'); }
+  keluarKuis: () => { const m = K?.mode; K = null; clearInterval(detak); ke(m === 'drive' || m === 'video' ? 'drive' : m === 'wajib' ? 'wajib' : m === 'sim' ? 'ujian' : m === 'main' || m === 'kilat' ? 'battle' : 'hari'); }
 });
 function selesaiButir(b) { const ok = b.keliru < 2; if (K.mode === 'main' && ok) { K.poin = (K.poin || 0) + 1; tambahSkp(2); } denyut(); simpan('hari'); }

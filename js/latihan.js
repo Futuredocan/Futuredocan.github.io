@@ -4,6 +4,7 @@ import { K, mulai, siapkan, halKuis } from './belajar.js';
 import { barisMain, MAINAN } from './hari.js';
 import { ekgSvg, IRAMA } from './ekg.js';
 import { soalTebak } from './gambar.js';
+import { berbobot } from './tryout.js';
 
 /* Potongan halaman: dipakai di menu Battle dan Ujian */
 export function bukuSalah() {
@@ -18,14 +19,14 @@ export const kamusEkg = {
 export function formSimulasi() {
   const nLulus = R.indeks.filter(t => lulus(t.id)).length, dasar = R.indeks.filter(t => t.lt === 1 && !lulus(t.id)).length;
   return `<form id="sim" class="atur" style="margin-top:16px"><label>Jumlah soal<select id="sim-n"><option value="10">10 soal, 13 menit</option><option value="25" selected>25 soal, 33 menit</option><option value="50">50 soal, 67 menit</option></select></label>
-    <label>Cakupan<select id="sim-c"><option value="buka">Semua stase, lantai yang terbuka</option><option value="stase">${esc(stase(S.profil.stase).n)}, lantai yang terbuka</option><option value="lulus" ${nLulus < 4 ? 'disabled' : ''}>Topik yang sudah lulus (${nLulus})</option><option value="semua" ${dasar ? 'disabled' : ''}>Semua materi${dasar ? `, ${dasar} topik dasar lagi` : ' sampai Lanjut'}</option></select></label>
+    <label>Cakupan<select id="sim-c"><option value="buka">Semua stase, lantai yang terbuka</option><option value="stase">${esc(stase(S.profil.stase).n)}, lantai yang terbuka</option><option value="sering">Yang paling sering keluar di ujian</option><option value="lulus" ${nLulus < 4 ? 'disabled' : ''}>Topik yang sudah lulus (${nLulus})</option><option value="semua" ${dasar ? 'disabled' : ''}>Semua materi${dasar ? `, ${dasar} topik dasar lagi` : ' sampai Lanjut'}</option></select></label>
     <div class="baris"><button class="tb tinta">Mulai simulasi</button>${K && !K.tamat && K.mode !== 'kilat' ? '<a class="tb" href="#main">Lanjutkan sesi tadi</a>' : ''}</div></form>`;
 }
 export const pasangSimulasi = () => { $('#sim').onsubmit = e => { e.preventDefault(); simulasi(+$('#sim-n').value, $('#sim-c').value); }; };
 async function simulasi(n, c) {
   try { c === 'stase' ? await muatStase(S.profil.stase) : await muatSemua(); } catch { return kabar('Soal gagal dimuat. Periksa koneksi lalu coba lagi.'); }
-  const t = c === 'stase' ? topikStase(S.profil.stase).filter(x => terbuka(x.id)) : c === 'lulus' ? R.indeks.filter(x => lulus(x.id)) : c === 'buka' ? R.indeks.filter(x => terbuka(x.id)) : R.indeks;
-  const q = acak(t.flatMap(x => [...soalTopik(x.id, 's'), ...soalTopik(x.id, 'g')])).slice(0, n);
+  const t = c === 'stase' ? topikStase(S.profil.stase).filter(x => terbuka(x.id)) : c === 'lulus' ? R.indeks.filter(x => lulus(x.id)) : c === 'semua' ? R.indeks : R.indeks.filter(x => terbuka(x.id));
+  const a = t.flatMap(x => [...soalTopik(x.id, 's'), ...soalTopik(x.id, 'g')]), q = c === 'sering' ? acak(berbobot(a, x => (R.peta[x.t].f?.[0] || 0) * 3).slice(-n)) : acak(a).slice(0, n);
   if (q.length < n) kabar(`Tersedia ${q.length} soal kasus untuk cakupan ini.`);
   mulai({ mode: 'sim', judul: `Simulasi ${q.length} soal`, q, batas: Date.now() + q.length * 80000 });
 }

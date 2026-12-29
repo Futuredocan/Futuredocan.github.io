@@ -25,9 +25,9 @@ export function lembar(judul, html) {
 AKSI.tutupLembar = () => $('#lembar').close();
 
 /* ---------- Simpanan progres ---------- */
-const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota', 'resep'];
+const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota', 'resep', 'wajib'];
 export const CATATAN = BAGIAN.slice(1); // semua selain pengaturan, dipakai saat mulai dari nol dan pindah perangkat
-export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, resep: {}, kartuku: {} };
+export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, resep: {}, wajib: {}, kartuku: {} };
 const tulisS = () => { const k = laci(KUNCI); if (k) try { localStorage.setItem(k, JSON.stringify(S)); } catch { /* penuh atau diblokir */ } }; // tiap akun punya catatannya sendiri
 let perangkatBaru = true; // belum pernah dipakai di sini: pengaturan dari akun yang menang
 try { const l = JSON.parse(localStorage.getItem(laci(KUNCI)) || '{}'); perangkatBaru = !l.profil; for (const k in l) if (S[k]) Object.assign(S[k], l[k]); } catch { /* tanpa simpanan lokal, app tetap jalan */ }
@@ -113,7 +113,7 @@ export async function hapusKartuku(id) {
 }
 
 /* ---------- Materi ---------- */
-export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, video: [], akar: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
+export const R = { stase: [], indeks: [], peta: {}, topik: {}, to: null, osce: [], resep: [], obat: null, wajib: null, video: [], akar: '', isi: {}, gambar: { g: {}, t: {}, q: {}, e: {}, s: {} } };
 /* Daftar video dan folder Drive: di web mandiri ikut terkunci bersama materi (data/rak.bin), di app lama ada di ruang pribadi akun (data/users/<id>/drive) */
 const RAK = 'bangsal-rak';
 export function pasangRak(x) { // mengembalikan true bila isinya berubah
@@ -137,6 +137,8 @@ export const muatSemua = () => Promise.all(R.stase.map(s => muatStase(s.id)));
 export async function topik(id) { if (!R.topik[id] && R.peta[id]) await muatStase(R.peta[id].st); return R.topik[id]; }
 let janjiTo = null; // soal khusus tryout, dimuat hanya saat dibutuhkan
 export const muatTo = () => janjiTo ||= ambil('to').then(x => R.to = x).catch(e => { janjiTo = null; throw e; });
+let janjiWajib = null; // daftar penyakit wajib tahu dan berapa kali keluar di ujian
+export const muatWajib = () => janjiWajib ||= ambil('wajib').then(x => R.wajib = { ...x, e: x.e.map(([id, n, s, k, l, t, a, b, c, f, o, q, w]) => ({ id, n, s, k, l, t: t ? t.split(' ') : [], a, b, c, f: [...f].map(Number), j: [...f].reduce((y, z) => y + +z, 0), o, q, w: w ? w.split(' ') : [] })) }).catch(e => { janjiWajib = null; throw e; });
 export const stase = id => R.stase.find(s => s.id === id) || R.stase[0];
 
 /* Soal: jawaban benar selalu ditulis pertama di data, lalu diacak saat tampil */
@@ -154,7 +156,9 @@ export const JENIS = { dx: 'Diagnosis', px: 'Pemeriksaan', tx: 'Tata laksana', m
 export const LANTAI = ['', 'Dasar', 'Inti', 'Lanjut'];
 export const lulus = id => !!S.topik[id]?.l;
 export const topikStase = st => R.indeks.filter(t => t.st === st);
-export const lantaiBuka = (st, lt) => topikStase(st).every(t => t.lt >= lt || lulus(t.id));
+const TAMBAH = Date.UTC(2027, 0, 1), dulu = (st, lt) => topikStase(st).every(t => t.n || t.lt >= lt || S.topik[t.id]?.l < TAMBAH); // topik bertanda n menyusul akhir Desember 2026; lantai yang sudah terbuka sebelum itu tidak dikunci lagi
+export const lantaiBuka = (st, lt) => topikStase(st).every(t => t.lt >= lt || lulus(t.id)) || dulu(st, lt);
+export const tamatStase = st => lantaiBuka(st, 4);
 export const terbuka = id => { const t = R.peta[id]; return !!t && (t.tambahan || lantaiBuka(t.st, t.lt)); };
 export const lantaiKini = st => lantaiBuka(st, 3) ? 3 : lantaiBuka(st, 2) ? 2 : 1;
 export const persenStase = st => { const a = topikStase(st); return a.length ? a.filter(t => lulus(t.id)).length / a.length : 0; };
@@ -182,7 +186,7 @@ export function runtun() {
   if (!on(d)) d.setDate(d.getDate() - 1);
   while (on(d)) { n++; d.setDate(d.getDate() - 1); } return n;
 }
-export const JABATAN = [[0, 'Koas baru'], [6, 'Koas jaga'], [18, 'Koas senior'], [36, 'Chief koas'], [60, 'Calon sejawat'], [90, 'Siap UKNPDPD']];
+export const JABATAN = [[0, 'Koas baru'], [6, 'Koas jaga'], [18, 'Koas senior'], [36, 'Chief koas'], [60, 'Calon sejawat'], [120, 'Siap UKNPDPD']];
 export const jabatan = () => { const n = R.indeks.filter(t => lulus(t.id)).length; return JABATAN.filter(j => n >= j[0]).pop()[1]; };
 
 /* ---------- Tutor AI ---------- */

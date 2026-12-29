@@ -21,8 +21,7 @@
 .lup-bawah{padding:14px 18px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:7px;width:min(100%,760px);margin-inline:auto;max-height:38dvh;overflow-y:auto}.lup-bawah h2{font-size:20px;line-height:1.25}.lup-bawah p{font-size:15px;line-height:1.5}.lup-bawah b{color:#ffd960}.lup-bawah .lup-sumber{font-size:13px;color:#b5cfcb}
 .lup-pindah{display:flex;justify-content:space-between;margin-top:4px}
 
-.loket.tiga a:last-child{grid-column:1/-1;min-height:64px}
-@media(min-width:700px){.atlas{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}.sumber-gambar ul{columns:2;column-gap:36px}.loket.tiga{grid-template-columns:repeat(3,1fr)}.loket.tiga a:last-child{grid-column:auto;min-height:76px}.foto-deret{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(min-width:700px){.atlas{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px 18px}.sumber-gambar ul{columns:2;column-gap:36px}.foto-deret{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .isi-muka .foto i{display:grid;pointer-events:auto;width:44px;height:44px}.belakang .isi-muka .foto img{max-height:min(26vh,210px)}
 .gagal img{visibility:hidden}.foto.gagal button,.foto-kecil.gagal,.lup-bingkai.gagal{position:relative}.foto.gagal i{display:none}.foto.gagal button{min-height:120px;background:var(--lapis)}
 .foto.gagal button::after,.lup-bingkai.gagal::after{content:"Gambar ini belum tersimpan di sini. Sambungkan internet, lalu buka lagi.";position:absolute;inset:0;display:grid;place-content:center;padding:18px;text-align:center;font-size:15px;line-height:1.45;color:var(--pudar)}.lup-bingkai.gagal::after{color:#b5cfcb}

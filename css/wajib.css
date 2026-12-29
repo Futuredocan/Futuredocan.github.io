@@ -1,0 +1,13 @@
+/* Wajib tahu: level di sebuah jendela yang menyala bila sudah paham, dan sembilan jendela kecil untuk sembilan periode ujian */
+.wajib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 30px;margin-top:8px}.wajib li{border-bottom:1px solid var(--garis)}
+.wajib button{width:100%;border:0;background:none;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;min-height:64px;padding:9px 0;cursor:pointer}.wajib .nama b,.wajib .nama small{display:block}.wajib .nama b{line-height:1.3}.wajib .nama small{font-size:14px;color:var(--pudar);margin-top:2px}
+.lv{width:44px;height:40px;display:grid;place-items:center;border:3px solid var(--kusen);border-radius:7px 7px 3px 3px;background:var(--kaca2);font-weight:800;font-size:16px;flex:none}.lv small{font-size:13px}.lv.nyala{background:var(--kunyit);color:var(--hitam)}
+.kali{display:grid;justify-items:end;gap:5px}.kali b{font-size:17px;font-weight:800;line-height:1}
+.deret9{display:grid;grid-template-columns:repeat(9,6px);gap:2px}.deret9 i{height:9px;border-radius:2px 2px 1px 1px;background:var(--garis)}.deret9 i.nyala{background:var(--kunyit);box-shadow:inset 0 0 0 1px #0b2b2e40}
+.uji-wajib{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:12px 4px}#wajib-isi .maju{margin-top:10px}#wajib-isi .satu-baris{margin-top:14px}
+.sering{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:15px}.sering span:last-child{color:var(--pudar)}.sering .deret9{grid-template-columns:repeat(9,9px)}.sering .deret9 i{height:13px}
+#wajib-topik h2{font-size:22px}#wajib-topik:empty{display:none}
+.tajuk-wajib{display:flex;gap:14px;align-items:center}.tajuk-wajib b,.tajuk-wajib small{display:block}.tajuk-wajib small{font-size:14px;color:var(--pudar)}
+.periode{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin-top:10px;max-width:460px}.periode li{display:grid;gap:4px;text-align:center;font-size:13px;line-height:1.2;color:var(--pudar)}.periode i{height:32px;display:grid;place-items:center;border-radius:5px 5px 2px 2px;border:2px solid var(--garis);font-style:normal;font-weight:800;font-size:15px}.periode .nyala i{background:var(--kunyit);border-color:var(--kunyit);color:var(--hitam)}
+.asal-angka{margin-top:30px;max-width:72ch}.asal-angka summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}.asal-angka p{font-size:15px;margin-top:8px}
+@media(min-width:700px){.loket.empat{grid-template-columns:repeat(4,1fr)}}

@@ -14,13 +14,14 @@ import { halUjian, halUji, halRapor } from './tryout.js';
 import { halResep, halKertas, W, pulihkanResep } from './resep.js';
 import { halObat } from './obat.js';
 import { halAtlas } from './gambar.js';
+import { halWajib } from './wajib.js';
 import { halMasuk, halPintu, terimaPindahan, masukDariPindahan, ambilPesan, muatUlang, SEBAB } from './masuk.js';
 import { bukaSesi, periksa, masuk, masihSaya, akunBekas, catatNama, laci, aku } from './kunci.js';
 import { halBioskop, tutupFilm } from './bioskop.js';
 import { halBaca, tutupBaca } from './baca.js';
 import { adaGoogle, sambut, mulaiSinkron, kabariSebab } from './google.js';
 
-const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas, akun: halAkun };
+const RUTE = { hari: halHari, battle: halBattle, latihan: halBattle, laga: halLaga, duel: halDuel, tantang: halTantang, ujian: halUjian, uji: halUji, osce: halOsce, drive: halDrive, progres: halProgres, main: halMain, kartu: halKartu, flash: halFlash, resep: halResep, obat: halObat, atlas: halAtlas, wajib: halWajib, akun: halAkun };
 function halAkun(m) { // Kelola akun hanya ada untuk pengelola, jadi dimuat saat dibuka
   if (!aku()?.kelola) return halHari(m); m.innerHTML = '<div class="belajar"><div class="proses"><span class="putar"></span>Membuka daftar akun</div></div>';
   import('./kelola.js').then(x => { if (location.hash === '#akun') x.halKelola(m); }, () => { m.innerHTML = '<div class="belajar"><h1>Halaman ini gagal dibuka</h1><p>Periksa koneksi internet, lalu muat ulang.</p></div>'; });
@@ -30,7 +31,7 @@ let siap = false, lama = '', titipan = ''; // tautan tantangan atau pindahan yan
 function gambar() {
   let h = location.hash.slice(1) || 'hari'; const m = $('#main'), kirim = h.match(/^(lawan|pindah|kode|masuk)=(.+)$/);
   if (kirim) { titipan = h; history.replaceState(null, '', '#hari'); h = 'hari'; }
-  const baru = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = baru || !!t || !!rp || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' || h === 'atlas' ? 'hari' : h === 'akun' ? 'progres' : h;
+  const baru = !S.profil.nama, t = h.match(/^t-(\w+)$/), o = h.match(/^o-(\w+)$/), rp = h.match(/^rapor-(\d+)$/), vd = h.match(/^([vb])-([\w-]+)$/), rs = h.match(/^r-(\w+)$/), fokus = baru || !!t || !!rp || !!vd || !!rs || PENUH.includes(h), menu = fokus ? '' : o || h === 'osce' || h === 'resep' ? 'ujian' : h === 'latihan' ? 'battle' : h === 'obat' || h === 'atlas' || h === 'wajib' ? 'hari' : h === 'akun' ? 'progres' : h;
   tutupFilm(); tutupBaca(); document.body.classList.toggle('fokus', fokus || !!o); document.body.classList.toggle('di-meja', h === 'flash' && !baru); document.body.classList.toggle('di-arena', (h === 'laga' || h === 'duel') && !baru); document.body.classList.toggle('belum-masuk', baru);
   if (baru && titipan.startsWith('pindah=')) { const isi = titipan.slice(7); titipan = ''; return masukDariPindahan(isi).then(ok => { if (!ok) titipan = `ulang=${isi}`; gambar(); if (ok) kabar(`Halo, ${S.profil.nama}. Progresmu sudah pindah.`); }); }
   if (baru) { lama = 'masuk'; return halMasuk(m, () => { gambar(); if (titipan) buka(); }, titipan.startsWith('lawan=')); }
@@ -70,7 +71,7 @@ async function siapkanAkun(d) { // false = berhenti di halaman masuk
 let diperiksa = 0;
 async function cekAkun() { let r; try { r = await periksa(); } catch { return; } if (r) diperiksa = Date.now(); if (!r || r === 'ya') return; if (r === 'ubah') return nantiMuatUlang(); muatUlang({ sebab: r, u: aku()?.u }); return henti(); }
 // Muat ulang saat pengguna sedang di halaman menu, tidak pernah di tengah soal atau isian
-const nantiMuatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres', 'resep', 'obat', 'atlas'].includes(location.hash.slice(1)) && !$('dialog[open]') && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', nantiMuatUlang, { once: true }); };
+const nantiMuatUlang = () => { if (['', 'hari', 'battle', 'kartu', 'ujian', 'osce', 'drive', 'progres', 'resep', 'obat', 'atlas', 'wajib'].includes(location.hash.slice(1)) && !$('dialog[open]') && !document.activeElement?.matches('input,select,textarea')) { simpanSesi(); location.reload(); } else addEventListener('hashchange', nantiMuatUlang, { once: true }); };
 if (MANDIRI && !window.__diam) {
   const cek = jeda => { if (siap && !document.hidden && Date.now() - diperiksa > jeda) cekAkun(); }; setInterval(cek, 18e4, 17e4); addEventListener('online', () => cek(0)); document.addEventListener('visibilitychange', () => cek(3e4));
   addEventListener('storage', e => { if (e.key === 'anamnesis-masuk' && !masihSaya()) location.reload(); }); // keluar atau berganti akun di tab lain

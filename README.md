@@ -4,7 +4,8 @@ Teman koas menuju UKNPDPD dan OSCE: https://futuredocan.github.io
 
 Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam bentuk terenkripsi (`data/*.bin`) dan hanya terbuka untuk akun yang dibuat pengelola. Nama akun dan sandinya tidak pernah ditulis terbuka di repo ini. Daftar video memakai kunci tersendiri, jadi hanya terbuka untuk akun yang diberi hak.
 
-- 14 stase, 112 topik. Lantai Inti dan Lanjut terbuka setelah lantai di bawahnya lulus.
+- 14 stase, 153 topik. Lantai Inti dan Lanjut terbuka setelah lantai di bawahnya lulus.
+- Wajib tahu: 498 penyakit di standar kompetensi 2026 ditambah level 1 sampai 4 dari standar lama, lengkap dengan apa yang harus dikenali, dilakukan, dan kapan dirujuk, berapa kali keluar di 9 periode ujian, dan kuis tebak penyakit.
 - Battle lawan penyakit, duel satu HP, dan tantang teman lewat link.
 - Tryout setiap selesai stase dan sebulan sekali, lengkap dengan rapor dan rencana belajar.
 - Menulis resep di kertas, diketik atau dengan tangan, untuk tiap stase. Resepnya ditelaah seperti di apotek: administratif, farmasetik, dan klinis, menurut Peraturan BPOM 5/2026 dan Permenkes 73/2016.
@@ -42,6 +43,8 @@ node uji/akun.mjs                          # periksa gembok akun; dengan KODE, d
 ```
 
 Setelah mengubah css, js, atau index.html saja, cukup `node alat/kunci.mjs versi`.
+
+Daftar Wajib tahu ada di `materi/wajib.json`. Panitia ujian tidak menerbitkan daftar soal, jadi angka keluarnya dihitung dari rekap ingatan peserta untuk 9 periode CBT, Agustus 2022 sampai Agustus 2024 (sekitar 1.304 soal yang terbaca). Soalnya sendiri tidak disalin ke web ini. Pembagian tuntas dan rujuk mengikuti Keputusan Ketua KKI HK.01.02/KKI/2183/2026, dan level 1 sampai 4 mengikuti SNPPDI 2019 (THT dari SKDI 2012). Di `materi/indeks.json`, `f` berisi jumlah soal dan periode keluarnya tiap topik, dan `n` menandai topik yang menyusul akhir Desember 2026 supaya lantai yang sudah terbuka tidak terkunci lagi.
 
 Kasus resep ada di `materi/resep.json`. Setelah mengubahnya, jalankan `node uji/resep.mjs` untuk memastikan contoh yang benar tetap lulus telaah.
 
