@@ -1,5 +1,6 @@
 // Video belajar: daftar pribadi dari Drive yang dipasang ke lantai, topik, dan station. Videonya diputar di Google Drive dengan akun pembuka halaman.
 import { $, esc, ikon, acak, AKSI, R, S, simpan, muatStase, topikStase, soalTopik, stase, terbuka, lantaiBuka, LANTAI, denyut, hariIni, tambahSkp, lembar, kabar, gdrive, petik, dalamFolder, awan, akar, MANDIRI } from './inti.js';
+import { laci } from './kunci.js';
 import { ke, mulai } from './belajar.js';
 import { adaGoogle, akun, ajakGoogle, sebab } from './google.js';
 import { nonton } from './bioskop.js';
@@ -32,10 +33,10 @@ export const simpanVideo = (id, isi) => { lupakan(); const v = cari(id); S.video
 
 /* ---------- Kembali dari Drive: tanya sampai mana ---------- */
 const TONTON = 'bangsal-tonton'; let titip = null;
-export function mulaiTonton(id) { denyut(); titip = { id, t: Date.now() }; try { localStorage.setItem(TONTON, JSON.stringify(titip)); } catch { /* cukup di ingatan halaman */ } }
-const lupakan = () => { titip = null; try { localStorage.removeItem(TONTON); } catch { /* abaikan */ } };
+export function mulaiTonton(id) { denyut(); titip = { id, t: Date.now() }; try { localStorage.setItem(laci(TONTON), JSON.stringify(titip)); } catch { /* cukup di ingatan halaman */ } }
+const lupakan = () => { titip = null; try { localStorage.removeItem(laci(TONTON)); } catch { /* abaikan */ } };
 export function cekTonton(kembali) { // kembali = halaman baru terlihat lagi; selain itu dicek setelah tombol ditekan, untuk HP yang membuka Drive di atas app
-  let p = titip; if (!p) try { p = JSON.parse(localStorage.getItem(TONTON) || 'null'); } catch { p = null; }
+  let p = titip; if (!p) try { p = JSON.parse(localStorage.getItem(laci(TONTON)) || 'null'); } catch { p = null; }
   if (!p || !cari(p.id) || !kembali && $('#lembar').open) return; const lama = (Date.now() - p.t) / 60000; if (lama < .4) return kembali && lupakan(); // cuma terbuka sebentar
   lupakan(); const v = cari(p.id), c = S.video[p.id], tebak = lama < 240 ? Math.round((c?.m || 0) + lama) : c?.m || '';
   if (lama < 240) hariIni().m += Math.min(lama, 180) * 60; simpan('hari');

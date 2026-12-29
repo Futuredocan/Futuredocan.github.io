@@ -1,11 +1,12 @@
-// Akun Google di web mandiri: masuk sekali, kunci Drive diperbarui diam-diam, dan progres disimpan di ruang tersembunyi Drive milik pengguna sendiri.
+// Akun Google di web mandiri: masuk sekali, kunci Drive diperbarui diam-diam, dan progres disimpan di ruang tersembunyi Drive milik pengguna sendiri. Sambungannya milik akun web yang sedang dipakai.
 import { GOOGLE } from './rumah.js';
+import { laci } from './kunci.js';
 import { $, S, R, AKSI, awan, satukan, isiSimpanan, simpan, lembar, kabar } from './inti.js';
 
 export const adaGoogle = !!GOOGLE?.id;
 const IZIN = { data: 'https://www.googleapis.com/auth/drive.appdata', drive: 'https://www.googleapis.com/auth/drive.readonly' }, NAMA = 'anamnesis.json';
-const baca = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
-const tulis = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* penuh atau diblokir */ } };
+const baca = k => { try { return JSON.parse(localStorage.getItem(laci(k)) || 'null'); } catch { return null; } };
+const tulis = (k, v) => { try { v == null ? localStorage.removeItem(laci(k)) : localStorage.setItem(laci(k), JSON.stringify(v)); } catch { /* penuh atau diblokir */ } };
 let kini = baca('anamnesis-kunci'), orang = baca('anamnesis-akun'), proses = null;
 export const akun = () => orang, punya = k => !!kini?.s?.includes(IZIN[k]);
 const sah = (detik = 60) => !!kini && kini.x - Date.now() > detik * 1000;

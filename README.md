@@ -2,7 +2,7 @@
 
 Teman koas menuju UKNPDPD dan OSCE: https://futuredocan.github.io
 
-Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam bentuk terenkripsi (`data/*.bin`) dan hanya terbuka dengan kode pribadi. Kodenya tidak pernah ditulis di repo ini. Daftar video memakai kunci tersendiri, jadi hanya terbuka untuk kode penuh (`Nama+video` saat dibuat).
+Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam bentuk terenkripsi (`data/*.bin`) dan hanya terbuka untuk akun yang dibuat pengelola. Nama akun dan sandinya tidak pernah ditulis terbuka di repo ini. Daftar video memakai kunci tersendiri, jadi hanya terbuka untuk akun yang diberi hak.
 
 - 14 stase, 112 topik. Lantai Inti dan Lanjut terbuka setelah lantai di bawahnya lulus.
 - Battle lawan penyakit, duel satu HP, dan tantang teman lewat link.
@@ -12,19 +12,33 @@ Isi web ini terkunci. Materi, soal, resep, obat, dan daftar video dipasang dalam
 - 215 gambar asli (anatomi, PA, lab mikro, apusan darah, rontgen, tanda klinis) di kartu teori, soal, flashcard, dan Atlas gambar, dengan 90 soal bergambar.
 - Flashcard berjadwal, tebak gambar, tebak EKG, dan latihan OSCE.
 
-Semua berjalan di peramban, tanpa server sendiri. Nama dan progres disimpan di perangkat pemakai. Bila pemilik web masuk dengan Google, progresnya juga disimpan di ruang tersembunyi Google Drive miliknya sendiri, dan video serta berkas diputar langsung dari Drive dengan akunnya.
+Semua berjalan di peramban, tanpa server sendiri. Nama dan progres tiap akun disimpan terpisah di perangkat pemakai. Bila pemilik web masuk dengan Google, progresnya juga disimpan di ruang tersembunyi Google Drive miliknya sendiri, dan video serta berkas diputar langsung dari Drive dengan akunnya.
 
 Materi dan soal disusun dengan bantuan AI dari pedoman yang disebut di tiap topik. Pakai untuk belajar, bukan untuk keputusan klinis, dan cocokkan dosis dengan PNPK atau PPK terbaru.
 
+## Akun
+
+Pengelola mengatur akun langsung di web: ketuk inisial di kanan atas, lalu Kelola akun. Di sana akun bisa dibuat, dimatikan, dikeluarkan dari semua perangkat, diganti sandinya, atau dihapus. Jumlahnya tidak dibatasi.
+
+- Semua akun ada di `data/akun.json` dalam bentuk terenkripsi. Catatan lengkapnya (nama dan sandi) hanya terbuka dengan akun pengelola.
+- Halaman Kelola akun menyimpan ke repo ini lewat GitHub, memakai kunci (fine-grained token, izin Contents) milik pengelola yang hanya ada di perangkatnya. Jadi sebelum mengubah web dari komputer, `git pull` dulu.
+- Perangkat memeriksa daftar akun saat dibuka, saat kembali ke layar, saat tersambung internet, dan tiap 3 menit. Akun yang dimatikan langsung keluar, dan harus masuk ulang setelah dinyalakan lagi.
+- Akun selain pengelola masuk ulang tiap 30 hari (bisa diatur per akun) dan berhenti setelah 3 hari tanpa internet. Akun pengelola tidak pernah keluar sendiri.
+- Nomor `r` di `data/akun.json` harus selalu naik. Jangan mengembalikan berkas itu ke versi lama, karena perangkat akan mengabaikannya.
+
+Batasnya: berkas terkuncinya ada di repo publik. Orang yang paham pemrograman dan pernah punya akun bisa saja menyimpan kunci isinya, lalu membuka salinan yang sama lagi nanti. Bila itu terjadi, jalankan perintah `ganti` di bawah supaya isi yang terbit setelahnya memakai kunci baru.
+
 ## Mengubah isi
 
-Materi asli dibuka ke folder `materi/`, yang tidak ikut ke GitHub.
+Materi asli dibuka ke folder `materi/`, yang tidak ikut ke GitHub. KODE adalah sandi akun pengelola.
 
 ```
 KODE=... node alat/kunci.mjs buka          # data/*.bin menjadi materi/*.json
 KODE=... node alat/kunci.mjs tutup         # dikunci lagi, versi di sw.js ikut diperbarui
-KODE=... node alat/kunci.mjs tambah Nama   # kode baru, boleh beberapa nama sekaligus
-KODE=a,b node alat/kunci.mjs ganti         # bila ada kode bocor: hanya kode yang disebut yang tetap berlaku
+KODE=... node alat/kunci.mjs akun          # daftar akun
+KODE=... node alat/kunci.mjs tambah Nama   # akun baru; juga mati, nyala, ulang, dan hapus
+KODE=... node alat/kunci.mjs ganti         # kunci isi baru untuk semua berkas, akun yang ada tetap berlaku
+node uji/akun.mjs                          # periksa gembok akun; dengan KODE, daftar yang terpasang ikut diperiksa
 ```
 
 Setelah mengubah css, js, atau index.html saja, cukup `node alat/kunci.mjs versi`.

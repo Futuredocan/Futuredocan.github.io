@@ -1,5 +1,6 @@
 // Tryout: tiap selesai stase dan sebulan sekali, lengkap dengan rapor yang menunjukkan apa yang harus dipelajari dulu.
 import { $, esc, fmt, ikon, acak, AKSI, R, S, JENIS, simpan, soal, muatStase, muatSemua, muatTo, topikStase, lulus, terbuka, lantaiBuka, stase, catat, denyut, tambahSkp, lembar, kabar, persenStase } from './inti.js';
+import { laci } from './kunci.js';
 import { ke } from './belajar.js';
 import { nama } from './masuk.js';
 import { videoTopik } from './video.js';
@@ -37,8 +38,8 @@ function pilihBulan(n) {
 function pilihStase(st) { const t = topikStase(st).map(x => x.id), ambil = pemilih(), a = []; for (let p = 0; a.length < 20 && p < 5; p++) for (const x of p < 2 ? t : acak(t)) { if (a.length >= 20) break; const i = ambil(x); if (i) a.push(i); } return acak(a); }
 
 /* ---------- Sesi ujian ---------- */
-let U = null, detak = 0; try { U = JSON.parse(localStorage.getItem(SIMPAN) || 'null'); if (!Array.isArray(U?.id) || !U.pr) U = null; } catch { U = null; }
-const titip = () => { try { U ? localStorage.setItem(SIMPAN, JSON.stringify(U)) : localStorage.removeItem(SIMPAN); } catch { /* cukup di ingatan halaman */ } };
+let U = null, detak = 0; try { U = JSON.parse(localStorage.getItem(laci(SIMPAN)) || 'null'); if (!Array.isArray(U?.id) || !U.pr) U = null; } catch { U = null; }
+const titip = () => { try { U ? localStorage.setItem(laci(SIMPAN), JSON.stringify(U)) : localStorage.removeItem(laci(SIMPAN)); } catch { /* cukup di ingatan halaman */ } };
 async function muatSesi() { await Promise.all([muatTo(), U && U.j === 'stase' ? muatStase(U.st) : muatSemua()]); }
 async function mulaiTo(j, st, n) {
   try { await Promise.all([muatTo(), j === 'stase' ? muatStase(st) : muatSemua()]); } catch { return kabar('Soal tryout gagal dimuat. Periksa koneksi lalu coba lagi.'); }

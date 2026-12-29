@@ -1,8 +1,8 @@
 // Fondasi: alat bantu, simpanan progres, data materi, aturan naik lantai, dan panggilan ke tutor AI serta Google Drive.
 import { pakai, MANDIRI } from './rumah.js';
-import { muat, bisaVideo } from './kunci.js';
+import { muat, bisaVideo, laci } from './kunci.js';
 export { MANDIRI };
-export const adaVideo = () => !MANDIRI || bisaVideo(); // di web mandiri, daftar video hanya terbuka untuk kode penuh
+export const adaVideo = () => !MANDIRI || bisaVideo(); // di web mandiri, daftar video hanya terbuka untuk akun yang diberi hak
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -15,7 +15,7 @@ export const geserHari = (n, d = new Date()) => { const x = new Date(d); x.setDa
 export const AKSI = {}; // tombol dengan data-a="nama" memanggil AKSI.nama(dataset, tombol)
 
 export function kabar(t) {
-  const k = $('#kabar'); k.textContent = t; k.classList.add('ada');
+  const k = $('#kabar'), di = $('dialog[open]') || document.body; if (k.parentNode !== di) di.append(k); k.textContent = t; k.classList.add('ada'); // lembar yang terbuka menutupi seluruh halaman, jadi pesannya ikut masuk ke sana
   clearTimeout(kabar.t); kabar.t = setTimeout(() => k.classList.remove('ada'), 3200);
 }
 export function lembar(judul, html) {
@@ -28,8 +28,9 @@ AKSI.tutupLembar = () => $('#lembar').close();
 const KUNCI = 'bangsal-v1', BAGIAN = ['profil', 'topik', 'soal', 'hari', 'osce', 'kartu', 'video', 'to', 'laga', 'nota', 'resep'];
 export const CATATAN = BAGIAN.slice(1); // semua selain pengaturan, dipakai saat mulai dari nol dan pindah perangkat
 export const S = { profil: { nama: '', stase: 'obgyn', menit: 30, cbt: '', osce: '', folder: '', sim: [], file: {}, hps: {}, r: 0, t: 0 }, topik: {}, soal: {}, hari: {}, osce: {}, buatan: {}, kartu: {}, video: {}, to: {}, laga: {}, nota: {}, resep: {}, kartuku: {} };
+const tulisS = () => { const k = laci(KUNCI); if (k) try { localStorage.setItem(k, JSON.stringify(S)); } catch { /* penuh atau diblokir */ } }; // tiap akun punya catatannya sendiri
 let perangkatBaru = true; // belum pernah dipakai di sini: pengaturan dari akun yang menang
-try { const l = JSON.parse(localStorage.getItem(KUNCI) || '{}'); perangkatBaru = !l.profil; for (const k in l) if (S[k]) Object.assign(S[k], l[k]); } catch { /* tanpa simpanan lokal, app tetap jalan */ }
+try { const l = JSON.parse(localStorage.getItem(laci(KUNCI)) || '{}'); perangkatBaru = !l.profil; for (const k in l) if (S[k]) Object.assign(S[k], l[k]); } catch { /* tanpa simpanan lokal, app tetap jalan */ }
 delete S.profil.akar; // sisa versi pertama
 
 function gabung(n, r) { // satukan catatan perangkat lain; catatan terbaru menang, kelulusan tidak pernah hilang
@@ -60,7 +61,7 @@ let db = null, uid = null; const siap = {}, antre = {}, jalan = {};
 export const awan = { ada: false, tanya: true, titip: null, putus: false, kapan: 0 };
 export function simpan(...nama) {
   if (nama.includes('profil')) S.profil.t = Date.now();
-  try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { /* penuh atau diblokir */ }
+  tulisS();
   nama.forEach(n => { clearTimeout(antre[n]); antre[n] = setTimeout(() => kirim(n), 900); }); awan.titip?.();
 }
 /* Progres dari akun Google (web mandiri): satu berkas berisi semua bagian, digabung per catatan */
@@ -70,7 +71,7 @@ export function satukan(x, baru) { // baru = akun ini pertama kali disambungkan 
   for (const id in x.kartuku || {}) if (!S.kartuku[id] && !S.profil.hps[id]) { S.kartuku[id] = x.kartuku[id]; ubah = true; }
   for (const id in S.profil.hps) if (S.kartuku[id]) { delete S.kartuku[id]; delete S.kartu[id]; ubah = true; }
   for (const id in x.buatan || {}) if (!S.buatan[id]) { S.buatan[id] = x.buatan[id]; ubah = true; }
-  if (ubah) { daftarBuatan(); try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { /* penuh atau diblokir */ } } return ubah;
+  if (ubah) { daftarBuatan(); tulisS(); } return ubah;
 }
 async function kirim(n) {
   if (!db || !siap[n]) return;
@@ -86,7 +87,7 @@ export async function sambungAwan(segarkan) {
     for (const n of BAGIAN) d.doc(`data/users/${uid}/${n}`).onSnapshot(s => {
       const isi = s.data()?.d, ubah = isi ? gabung(n, isi) : false;
       if (!s.metadata.fromCache && !siap[n]) { siap[n] = true; awan.ada = true; if (n === 'profil') perangkatBaru = false; if (JSON.stringify(isi || {}) !== JSON.stringify(S[n])) kirim(n); }
-      if (ubah) { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { /* abaikan */ } segarkan(); }
+      if (ubah) { tulisS(); segarkan(); }
     }, () => { siap[n] = false; awan.ada = false; });
     d.doc(`data/users/${uid}/drive`).get().then(r => { if ((r.exists || !r.metadata?.fromCache) && pasangRak(r.data())) segarkan(true); }).catch(() => { /* pakai salinan di perangkat */ });
     const b = await d.collection(`data/users/${uid}/lists/buatan`).get();
